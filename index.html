@@ -246,7 +246,7 @@ const TYPES = {
   r:{name:'ממסר',   gen:.8,  desc:'חיילים שיוצאים ממנו טסים פי 2 מהר, והוא מחזיק קו אחד נוסף.'},
   n:{name:'נקסוס',  gen:0,   desc:'לא מייצר בעצמו, אבל כל המגדלים שלך מייצרים מהר יותר ב-50% כל עוד הוא שלך.'},
 };
-const RANGE = 480;                 // max line length (all levels)
+const RANGE = 650;                 // max line length (all levels)
 const CAP = 30;                    // max soldiers in a tower
 const SEND = [0, .6, .5, .42];     // seconds between soldiers per line, by tower level
 const LASER_INT = [0, .8, .6, .45];
@@ -255,7 +255,7 @@ const BASE_GEN = .9, SPEED = 150, HIT = 95, SNAP = 120;
 const SQ = .6;                     // vertical squash of the tower footprint (3D tilt)
 // Tower level comes from its soldier count: up to 10 = 1 line, up to 20 = 2 lines, up to 30 = 3 lines.
 const lvOf = u => u > 20 ? 3 : u > 10 ? 2 : 1;
-const towerH = t => 30 + t.lv*22;
+const towerH = t => (t.t === 'f' ? 30 : 18) + t.lv*37 + 14;
 const AI_BONUS = {n:22, g:14, r:6, l:4, f:-4, c:0};
 
 /* ================== levels ================== */
@@ -290,7 +290,7 @@ const LEVELS = [
    t:S([[50,92,1,'c',16,1],[22,70,0,'l',10,1],[78,70,0,'l',10,1],[50,78,0,'c',5,1],[12,60,0,'g',10,1],[88,60,0,'c',6,1],[50,50,0,'l',15,2]])},
   {n:'חומות', ai:[1.9,1.25,.18], h:'האויב מתבצר. שדרג את הכור כדי לבנות כוח לפני שאתה פורץ.',
    t:S([[50,92,1,'g',12,1],[20,76,0,'f',14,1],[80,76,0,'f',14,1],[50,74,0,'c',4,1],[28,58,0,'r',8,1],[72,60,0,'c',6,1],[50,50,0,'n',30,1]])},
-  {n:'נחיתות', ai:[1.8,1.2,.18], h:'האויב התחיל עם יתרון. חכה שיתקוף — ואז כבוש את מה שהשאיר ריק.',
+  {n:'נחיתות', adv:true, ai:[1.8,1.2,.18], h:'האויב התחיל עם יתרון. תפוס מהר מגדלים ניטרליים — כל קו נוסף מוסיף לחץ.',
    t:[[50,92,1,'c',20,2],[50,8,2,'g',20,2],[25,12,2,'c',10,1],[75,12,2,'c',10,1],[25,74,0,'c',6,1],[75,74,0,'c',6,1],
       [15,50,0,'g',10,1],[85,50,0,'f',12,1],[50,52,0,'n',22,1],[30,32,0,'c',8,1],[70,32,0,'l',8,1]]},
   {n:'מלחמת שלושה', ai:[1.8,1.2,.2], h:'שלושה צבאות, נקסוס אחד. מי שמחזיק את המרכז — מנצח.',
@@ -299,7 +299,7 @@ const LEVELS = [
   {n:'רשת', ai:[1.6,1.15,.22], h:'הרבה מגדלים, מעט זמן. פזר קווים — אל תשים הכל על מטרה אחת.',
    t:S([[50,93,1,'c',15,1],[20,86,0,'c',5,1],[80,86,0,'c',5,1],[35,74,0,'g',8,1],[65,74,0,'r',8,1],[12,64,0,'c',5,1],
         [88,64,0,'l',8,1],[50,62,0,'f',12,1],[28,56,0,'c',6,1],[72,56,0,'c',6,1],[50,50,0,'n',20,1]])},
-  {n:'מצודה', ai:[1.5,1.1,.22], h:'מבצר מלא של 30 חיילים — וכל אחד שווה שניים. קודם תחנוק אותו: כבוש את כל מה שמסביב.',
+  {n:'מצודה', adv:true, ai:[1.5,1.1,.22], h:'מבצר מלא של 30 חיילים — וכל אחד שווה שניים. קודם תחנוק אותו: כבוש את כל מה שמסביב.',
    t:[[50,92,1,'c',16,1],[20,86,1,'g',6,1],[50,10,2,'f',30,3],[22,20,2,'l',10,1],[78,20,2,'g',10,1],[30,70,0,'c',6,1],
       [70,70,0,'c',6,1],[50,60,0,'r',8,1],[15,48,0,'g',10,1],[85,48,0,'c',8,1],[50,40,0,'n',20,1],[32,32,0,'c',8,1],[68,32,0,'f',10,1]]},
   {n:'הכתר', ai:[1.3,1.05,.25], h:'הקרב האחרון. שני אויבים, הרבה לייזרים, נקסוס ברמה 2 באמצע.',
@@ -433,10 +433,12 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const radius = t => t.t === 'n' ? 54 : 46;
 const maxLinks = t => t.lv + (t.t === 'r' ? 1 : 0);
 
+// every faction's starting tower holds 5 (levels marked adv keep the enemy's head start)
+const startU = (owner, u, def) => owner === 1 || (owner > 0 && !def.adv) ? 5 : Math.min(u, CAP);
 function makeMatch(def, idx){
   let id = 0;
   const towers = def.t.map(([x, y, owner, t, u, lv]) => ({
-    id: id++, x: 60 + x*7.8, y: 80 + y*13.4, owner, t, u: Math.min(u, CAP), lv: lvOf(Math.min(u, CAP)),
+    id: id++, x: 60 + x*7.8, y: 80 + y*13.4, owner, t, u: startU(owner, u, def), lv: lvOf(startU(owner, u, def)),
     laserT: Math.random(), flash: 0,
   }));
   return {
@@ -464,7 +466,7 @@ function spawn(l){
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
   const ra = radius(a)*.7, rb = radius(b)*.7;
   G.units.push({x: a.x + dx/len*ra, y: a.y + dy/len*ra, vx: dx/len, vy: dy/len,
-    rem: len - ra - rb, sp: SPEED * (a.t === 'r' ? 2 : 1), owner: l.owner, to: b, dead: false});
+    rem: len - ra - rb, sp: SPEED * (a.t === 'r' ? 2 : 1), owner: l.owner, to: b, pw: a.lv, dead: false});
 }
 
 function capture(t, owner){
@@ -520,8 +522,7 @@ function update(dt){
     l.acc += dt;
     const iv = SEND[l.from.lv];
     while (l.acc >= iv){
-      if (l.from.u >= 1){ l.from.u -= 1; spawn(l); l.acc -= iv }
-      else { l.acc = iv; break }
+      spawn(l); l.acc -= iv;          // sending is free: the source tower keeps its soldiers
     }
   }
 
@@ -535,27 +536,15 @@ function update(dt){
       const t = u.to;
       if (t.owner === u.owner) t.u += 1;
       else {
-        t.u -= t.t === 'f' ? .5 : 1;
+        t.u -= u.pw * (t.t === 'f' ? .5 : 1);   // a soldier hits as hard as its tower's level
         t.flash = Math.max(t.flash, .35);
         if (t.u < 0) capture(t, u.owner);
       }
     }
   }
 
-  // collisions between enemy units
+  // soldiers of different factions pass through each other: battles happen at the towers
   const U = G.units;
-  for (let i = 0; i < U.length; i++){
-    const a = U[i]; if (a.dead) continue;
-    for (let j = i + 1; j < U.length; j++){
-      const b = U[j]; if (b.dead || b.owner === a.owner) continue;
-      const dx = a.x - b.x, dy = a.y - b.y;
-      if (dx*dx + dy*dy < 256){
-        a.dead = b.dead = true;
-        G.parts.push({x: (a.x+b.x)/2, y: (a.y+b.y)/2, vx: 0, vy: 0, life: .35, col: '#FFFFFF', spark: 1});
-        break;
-      }
-    }
-  }
 
   // lasers
   for (const t of T){
@@ -570,7 +559,7 @@ function update(dt){
     }
     if (best){
       best.dead = true;
-      G.beams.push({x1: t.x, y1: t.y - towerH(t) - 18, x2: best.x, y2: best.y, life: .18, col: COL[t.owner]});
+      G.beams.push({x1: t.x, y1: t.y - towerH(t), x2: best.x, y2: best.y, life: .18, col: COL[t.owner]});
       t.laserT = LASER_INT[t.lv];
     } else t.laserT = .1;
   }
@@ -618,39 +607,49 @@ function aiThink(f){
   };
   const defense = b => b.u * (b.t === 'f' ? 2 : 1) + (b.owner > 0 ? 4 : 0) + (b.t === 'l' ? 6 : 0);
 
+  // one focus target per think: the tower most of our firepower can reach, relative to its defense
+  let focus = null, fs = -1e9;
+  for (const b of G.towers){
+    if (b.owner === f) continue;
+    let power = 0;
+    for (const m of mine) if (dist(m, b) <= RANGE) power += 1/SEND[m.lv];
+    if (!power) continue;
+    const s = power*12 - defense(b) + (AI_BONUS[b.t] || 0) + (b.owner === 1 ? cfg.hate : 0) + Math.random()*6;
+    if (s > fs){ fs = s; focus = b }
+  }
   for (const t of mine){
-    // prune links
+    const canFocus = focus && dist(t, focus) <= RANGE;
+    // prune: drop reinforcements that are no longer needed, and sometimes regroup onto the focus
     for (const l of G.links.filter(l => l.from === t)){
-      if (l.to.owner === f && threat(l.to) <= 0 && l.to.u > 6) removeLink(l);
-      else if (l.to.owner !== f && defense(l.to) > t.u*2.5 + 25 && Math.random() < .35) removeLink(l);
-      else if (l.to.owner !== f && t.u < 1.5 && Math.random() < .2) removeLink(l); // drained for nothing: regroup
+      if (l.to.owner === f){ if (threat(l.to) <= 0) removeLink(l) }
+      else if (canFocus && l.to !== focus && Math.random() < .15) removeLink(l);
     }
     const cur = G.links.filter(l => l.from === t);
-    if (cur.length >= maxLinks(t) || t.u < 4) continue;
+    if (cur.length >= maxLinks(t)) continue;
+    // 1) help a tower of ours that is losing
+    let help = null, hs = 0;
+    for (const b of mine){
+      if (b === t || dist(t, b) > RANGE || cur.some(l => l.to === b)) continue;
+      const tb = threat(b);
+      if (tb > b.u*.6 && tb - b.u + 10 > hs){ hs = tb - b.u + 10; help = b }
+    }
+    if (help){ addLink(t, help, f); continue }
+    // 2) join the focus attack
+    if (canFocus && !cur.some(l => l.to === focus)){ addLink(t, focus, f); continue }
+    // 3) otherwise the best local target
     let best = null, bs = -1e9;
     for (const b of G.towers){
-      if (b === t) continue;
+      if (b === t || b.owner === f) continue;
       const d = dist(t, b);
       if (d > RANGE || cur.some(l => l.to === b)) continue;
-      let s;
-      if (b.owner === f){
-        const tb = threat(b);
-        if (tb <= b.u*.6) continue;
-        s = 70 + tb - b.u;
-      } else {
-        const def = defense(b) - Math.max(0, threat(b))*.5;
-        // pooled force: every tower of ours in range of the target joins in; a full tower attacks anyway
-        const pool = mine.reduce((sum, m) => sum + (dist(m, b) <= RANGE ? m.u : 0), 0);
-        if (t.u < CAP - 1 && pool < def*cfg.bold) continue;
-        s = 60 - def - d/25 + (AI_BONUS[b.t] || 0) + (b.owner === 1 ? cfg.hate : 0) + (b.owner === 0 ? 4 : 0) + Math.random()*8;
-      }
+      const s = 60 - defense(b) - d/25 + (AI_BONUS[b.t] || 0) + (b.owner === 1 ? cfg.hate : 0) + Math.random()*8;
       if (s > bs){ bs = s; best = b }
     }
     if (best) addLink(t, best, f);
   }
 }
 
-/* ================== rendering (2.5D: extruded towers on a top-down field) ================== */
+/* ================== rendering: Japanese pagoda towers on a top-down field ================== */
 function ring(n, rot, inner){
   const pts = [], m = inner ? n*2 : n;
   for (let i = 0; i < m; i++){
@@ -659,126 +658,178 @@ function ring(n, rot, inner){
   }
   return pts;
 }
-// unit footprints (radius 1) + size multiplier
-const SHAPES = {
-  c: [ring(6, 0), 1],
-  g: [ring(28, 0), 1],
-  f: [ring(8, Math.PI/8), 1.02],
-  l: [ring(3, Math.PI/2), 1.3],
-  r: [ring(4, 0), 1.18],
-  n: [ring(8, -Math.PI/2, .7), 1.12],
+// small emblem (kamon) shape per tower type
+const EMBLEM = {
+  c: ring(6, -Math.PI/2), g: ring(20, 0), f: ring(8, Math.PI/8),
+  l: ring(3, -Math.PI/2), r: ring(4, 0), n: ring(5, -Math.PI/2, .45),
 };
-const LIGHT = [-.45, .89];           // light comes from the front-left
 const rgbArr = o => RGB[o].split(',').map(Number);
+const shade = (a, k) => `rgb(${a[0]*k|0},${a[1]*k|0},${a[2]*k|0})`;
+const WOOD = '#3B2418', GOLD = '#E2B44A', DEPTH = 8;
 
-function tracePts(c, P, dy){
+// concave sweeping roof with upturned eaves; y = eave line, rw = width, rh = height
+function roofPath(c, y, rw, rh){
   c.beginPath();
-  P.forEach(([x, y], i) => i ? c.lineTo(x, y + dy) : c.moveTo(x, y + dy));
+  c.moveTo(-rw/2, y - 9);
+  c.quadraticCurveTo(-rw*.32, y + 3, 0, y + 3);
+  c.quadraticCurveTo(rw*.32, y + 3, rw/2, y - 9);
+  c.quadraticCurveTo(rw*.24, y - rh*.3, rw*.16, y - rh);
+  c.lineTo(-rw*.16, y - rh);
+  c.quadraticCurveTo(-rw*.24, y - rh*.3, -rw/2, y - 9);
   c.closePath();
 }
-function drawTower(c, t, time, opts = {}){
-  const col = COL[t.owner], [cr, cg, cb] = rgbArr(t.owner), R = radius(t);
-  const [pts, k] = SHAPES[t.t];
-  const h = towerH(t) * (1 + (t.grow || 0)*.12);
-  const P = pts.map(([x, y]) => [x*R*k, y*R*k*SQ]);
-  c.save(); c.translate(t.x, t.y);
+function sideFace(c, x, yb, h, fill){
+  c.fillStyle = fill;
+  c.beginPath(); c.moveTo(x, yb); c.lineTo(x + DEPTH, yb - DEPTH*.6); c.lineTo(x + DEPTH, yb - h - DEPTH*.6); c.lineTo(x, yb - h); c.closePath(); c.fill();
+}
 
+function drawTower(c, t, time, opts = {}){
+  const o = t.owner, col = COL[o], RG = rgbArr(o), ty = t.t;
+  c.save(); c.translate(t.x, t.y);
   if (!opts.icon){
-    // laser range on the ground
-    if (t.t === 'l'){
+    if (ty === 'l'){
       c.setLineDash([8, 12]); c.lineDashOffset = -time*10;
-      c.strokeStyle = `rgba(${RGB[t.owner]},.22)`; c.lineWidth = 2;
+      c.strokeStyle = `rgba(${RGB[o]},.22)`; c.lineWidth = 2;
       c.beginPath(); c.arc(0, 0, LASER_R[t.lv], 0, Math.PI*2); c.stroke(); c.setLineDash([]);
     }
-    // ground glow
-    const gg = c.createRadialGradient(0, 0, 0, 0, 0, R*1.7);
-    gg.addColorStop(0, `rgba(${RGB[t.owner]},${t.owner ? .35 : .15})`); gg.addColorStop(1, `rgba(${RGB[t.owner]},0)`);
-    c.fillStyle = gg; c.beginPath(); c.ellipse(0, 0, R*1.7, R*1.7*SQ, 0, 0, Math.PI*2); c.fill();
+    const gg = c.createRadialGradient(0, 0, 0, 0, 0, 80);
+    gg.addColorStop(0, `rgba(${RGB[o]},${o ? .35 : .15})`); gg.addColorStop(1, `rgba(${RGB[o]},0)`);
+    c.fillStyle = gg; c.beginPath(); c.ellipse(0, 0, 80, 80*SQ, 0, 0, Math.PI*2); c.fill();
   }
+  const g = 1 + (t.grow || 0)*.1;
+  c.scale(g, g);
 
-  // side faces facing the viewer, far ones first
-  const faces = [];
-  for (let i = 0; i < P.length; i++){
-    const j = (i + 1) % P.length;
-    const ex = pts[j][0] - pts[i][0], ey = pts[j][1] - pts[i][1];
-    const nl = Math.hypot(ex, ey), nx = ey/nl, ny = -ex/nl;     // outward normal (ccw in y-down space)
-    if (ny <= 0.001) continue;                                    // back face
-    const light = .28 + .72*Math.max(0, nx*LIGHT[0] + ny*LIGHT[1]);
-    faces.push({i, j, light, my: (P[i][1] + P[j][1])/2});
+  // ---- stone base (ishigaki) ----
+  const bh = ty === 'f' ? 30 : 18, bw = ty === 'f' ? 104 : 92;
+  c.fillStyle = '#34373E';
+  c.beginPath(); c.moveTo(bw/2, 0); c.lineTo(bw/2 + DEPTH, -DEPTH*.6); c.lineTo(bw/2 - 8 + DEPTH, -bh - DEPTH*.6); c.lineTo(bw/2 - 8, -bh); c.closePath(); c.fill();
+  const sg = c.createLinearGradient(0, -bh, 0, 0);
+  sg.addColorStop(0, '#8D9099'); sg.addColorStop(1, '#4F535C');
+  c.fillStyle = sg;
+  c.beginPath(); c.moveTo(-bw/2, 0); c.lineTo(bw/2, 0); c.lineTo(bw/2 - 8, -bh); c.lineTo(-bw/2 + 8, -bh); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(15,17,22,.55)'; c.lineWidth = 1.2; c.beginPath();
+  for (let r = 1, yy = -9; yy > -bh; r++, yy -= 9){
+    const half = bw/2 - 8*(-yy/bh);
+    c.moveTo(-half, yy); c.lineTo(half, yy);
+    for (let x = -half + (r % 2 ? 10 : 20); x < half; x += 20){ c.moveTo(x, yy); c.lineTo(x, yy + 9) }
   }
-  faces.sort((a, b) => a.my - b.my);
-  const dim = t.owner ? .62 : .5;
-  for (const f of faces){
-    const [x1, y1] = P[f.i], [x2, y2] = P[f.j];
-    const g = c.createLinearGradient(0, -h, 0, Math.max(y1, y2));
-    const L = f.light*dim;
-    g.addColorStop(0, `rgb(${cr*L|0},${cg*L|0},${cb*L|0})`);
-    g.addColorStop(1, `rgb(${cr*L*.35|0},${cg*L*.35|0},${cb*L*.35|0})`);
-    c.fillStyle = g;
-    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x2, y2 - h); c.lineTo(x1, y1 - h); c.closePath(); c.fill();
-    c.strokeStyle = `rgba(${RGB[t.owner]},.35)`; c.lineWidth = 1.5; c.stroke();
-  }
-  // glowing level bands around the body (one per level)
-  if (t.owner){
-    c.strokeStyle = `rgba(${RGB[t.owner]},.8)`; c.lineWidth = 2.5;
-    for (let b = 1; b <= t.lv; b++){
-      const dy = -h*(b/(t.lv + 1));
-      c.beginPath();
-      for (const f of faces){
-        const [x1, y1] = P[f.i], [x2, y2] = P[f.j];
-        c.moveTo(x1, y1 + dy); c.lineTo(x2, y2 + dy);
-      }
-      c.stroke();
+  c.stroke();
+
+  // ---- tiers: one per level ----
+  const plaster = o ? '#EFE6D2' : '#A9ADB4', plasterSide = o ? '#B3A890' : '#7B8088';
+  let y = -bh, topW = 0;
+  for (let i = 0; i < t.lv; i++){
+    const s = 1 - i*.17;
+    const ww = (ty === 'f' ? 70 : 60)*s, wh = 22, rw = 106*s, rh = 15;
+    sideFace(c, ww/2, y, wh, plasterSide);
+    c.fillStyle = plaster; c.fillRect(-ww/2, y - wh, ww, wh);
+    // timber frame
+    c.fillStyle = WOOD;
+    c.fillRect(-ww/2, y - wh, ww, 3); c.fillRect(-ww/2, y - 3, ww, 3);
+    c.fillRect(-ww/2, y - wh, 3, wh); c.fillRect(ww/2 - 3, y - wh, 3, wh);
+    if (i === 0){
+      // emblem plaque on the ground floor
+      c.fillStyle = '#F8F3E6'; c.beginPath(); c.arc(0, y - wh/2, 8.5, 0, Math.PI*2); c.fill();
+      c.strokeStyle = WOOD; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = o ? col : '#5A606A';
+      c.beginPath(); EMBLEM[ty].forEach(([x, yy], k) => k ? c.lineTo(x*6, y - wh/2 + yy*6) : c.moveTo(x*6, y - wh/2 + yy*6)); c.closePath(); c.fill();
+      c.fillStyle = WOOD; c.fillRect(-ww/3 - 1.5, y - wh, 3, wh); c.fillRect(ww/3 - 1.5, y - wh, 3, wh);
+    } else {
+      // windows (glow for the reactor)
+      const lit = ty === 'g' && o;
+      c.fillStyle = lit ? `rgba(255,170,60,${.65 + .35*Math.sin(time*5 + i)})` : '#2A1A12';
+      if (lit){ c.shadowColor = '#FFA040'; c.shadowBlur = 10 }
+      c.fillRect(-ww/4 - 4, y - wh + 7, 8, 9); c.fillRect(ww/4 - 4, y - wh + 7, 8, 9);
+      c.shadowBlur = 0;
+      c.fillStyle = WOOD; c.fillRect(-1.5, y - wh, 3, wh);
     }
+    // roof: darker back copy for depth, then front
+    const ey = y - wh;
+    c.save(); c.translate(DEPTH*.5, -DEPTH*.6); roofPath(c, ey, rw, rh); c.fillStyle = shade(RG, o ? .16 : .3); c.fill(); c.restore();
+    const rg = c.createLinearGradient(0, ey - rh, 0, ey + 3);
+    rg.addColorStop(0, shade(RG, o ? .6 : .75)); rg.addColorStop(1, shade(RG, o ? .26 : .4));
+    roofPath(c, ey, rw, rh); c.fillStyle = rg; c.fill();
+    c.save(); c.clip();
+    c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1;
+    c.beginPath();
+    for (let x = -rw/2; x <= rw/2; x += 7){ c.moveTo(x, ey + 4); c.lineTo(x*.32, ey - rh) }
+    c.stroke(); c.restore();
+    // glowing eave trim
+    c.shadowColor = col; c.shadowBlur = o ? 12 + t.flash*20 : 0;
+    c.strokeStyle = ty === 'n' && o ? GOLD : col; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(-rw/2, ey - 9); c.quadraticCurveTo(-rw*.32, ey + 3, 0, ey + 3); c.quadraticCurveTo(rw*.32, ey + 3, rw/2, ey - 9); c.stroke();
+    c.shadowBlur = 0;
+    topW = rw; y = ey - rh;
   }
-  // top face
-  c.shadowColor = col; c.shadowBlur = t.owner ? 20 + t.flash*30 : 4;
-  c.fillStyle = t.flash > 0 ? `rgba(${RGB[t.owner]},${.25 + t.flash*.45})` : `rgb(${cr*.16|0},${cg*.16|0},${cb*.16|0})`;
-  tracePts(c, P, -h); c.fill();
-  c.strokeStyle = col; c.lineWidth = 4; c.stroke();
-  c.shadowBlur = 0;
+  if (t.flash > 0){
+    c.fillStyle = `rgba(255,255,255,${t.flash*.35})`;
+    c.fillRect(-bw/2, y, bw, -y);
+  }
 
-  // type decoration on/around the top
-  c.save(); c.translate(0, -h);
-  c.strokeStyle = `rgba(${RGB[t.owner]},.6)`; c.lineWidth = 2.5;
-  switch (t.t){
-    case 'c': tracePts(c, P.map(([x, y]) => [x*.72, y*.72]), 0); c.stroke(); break;
-    case 'f': tracePts(c, P.map(([x, y]) => [x*.75, y*.75]), 0); c.stroke(); break;
-    case 'r':
-      c.setLineDash([8, 8]); c.lineDashOffset = -time*40;
-      tracePts(c, P.map(([x, y]) => [x*.72, y*.72]), 0); c.stroke(); c.setLineDash([]); break;
-    case 'g':
-      for (let i = 0; i < 3; i++){
-        const a = time*2 + i*2*Math.PI/3;
-        c.beginPath(); c.ellipse(0, 0, R + 10, (R + 10)*SQ, 0, a, a + .9); c.stroke();
-      }
+  // ---- top ornaments ----
+  c.fillStyle = GOLD; c.strokeStyle = GOLD; c.lineWidth = 2.5; c.lineCap = 'round';
+  // shachihoko curls at the ridge ends
+  [-1, 1].forEach(sd => {
+    const x = sd*topW*.16;
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + sd*7, y - 1, x + sd*3, y - 9); c.stroke();
+  });
+  switch (ty){
+    case 'n': // sorin spire with rings
+      c.beginPath(); c.moveTo(0, y); c.lineTo(0, y - 34); c.stroke();
+      for (let k = 0; k < 5; k++){ c.beginPath(); c.ellipse(0, y - 8 - k*5, 6 - k*.6, 2, 0, 0, Math.PI*2); c.stroke() }
+      c.beginPath(); c.arc(0, y - 37, 4, 0, Math.PI*2); c.fill();
       break;
-    case 'n':
-      c.fillStyle = col;
-      for (let i = 0; i < 3; i++){
-        const a = -time*1.4 + i*2*Math.PI/3;
-        c.beginPath(); c.arc(Math.cos(a)*(R + 20), Math.sin(a)*(R + 20)*SQ - 10, 5, 0, Math.PI*2); c.fill();
-      }
-      break;
-    case 'l': {
-      // emitter orb above the top
-      const pulse = .6 + .4*Math.sin(time*6);
-      c.shadowColor = col; c.shadowBlur = 16;
-      c.fillStyle = col; c.globalAlpha = .5 + .5*pulse;
-      c.beginPath(); c.arc(0, -18, 7, 0, Math.PI*2); c.fill();
+    case 'l': { // glowing orb
+      const p = .6 + .4*Math.sin(time*6);
+      c.shadowColor = col; c.shadowBlur = 18; c.fillStyle = col; c.globalAlpha = .55 + .45*p;
+      c.beginPath(); c.arc(0, y - 12, 8, 0, Math.PI*2); c.fill();
       c.globalAlpha = 1; c.shadowBlur = 0;
       break;
     }
+    default:
+      c.beginPath(); c.moveTo(0, y); c.lineTo(0, y - 12); c.stroke();
+      c.beginPath(); c.arc(0, y - 14, 3, 0, Math.PI*2); c.fill();
   }
-  if (!opts.icon){
-    c.fillStyle = '#F2FAFF';
-    c.font = '900 28px Orbitron, monospace';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.shadowColor = 'rgba(0,0,0,.9)'; c.shadowBlur = 6;
-    c.fillText(Math.floor(t.u), 0, t.t === 'l' ? 4 : 1);
-    c.shadowBlur = 0;
+  // nobori banners for the relay
+  if (ty === 'r'){
+    [-1, 1].forEach(sd => {
+      const x = sd*(bw/2 + 6);
+      c.strokeStyle = WOOD; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, -70); c.stroke();
+      const wave = Math.sin(time*4 + sd)*2;
+      c.fillStyle = o ? col : '#6B7A90';
+      c.beginPath(); c.moveTo(x, -66); c.lineTo(x - sd*14 + wave, -66); c.lineTo(x - sd*14 - wave, -30); c.lineTo(x, -30); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(Math.min(x, x - sd*14) + 2, -60, 10, 3);
+    });
   }
   c.restore();
+  if (opts.icon) return;
+
+  // ---- number badge + direction lanterns (not scaled) ----
+  c.save(); c.translate(t.x, t.y);
+  c.fillStyle = 'rgba(5,8,16,.88)'; c.strokeStyle = col; c.lineWidth = 2.5;
+  c.beginPath(); c.roundRect ? c.roundRect(-27, 8, 54, 32, 9) : c.rect(-27, 8, 54, 32); c.fill(); c.stroke();
+  c.fillStyle = '#F2FAFF'; c.font = '900 24px Orbitron, monospace';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(Math.floor(t.u), 0, 25);
+  if (o){
+    const n = maxLinks(t);
+    let used = 0;
+    for (const l of G.links) if (l.from === t && l.active !== false) used++;
+    const free = Math.max(0, n - used);
+    for (let i = 0; i < n; i++){
+      const x = (i - (n - 1)/2)*26, yy = 62, lit = i < free;
+      // chōchin paper lantern: lit = a direction is free, dark = in use
+      c.fillStyle = WOOD; c.fillRect(x - 5, yy - 13, 10, 3); c.fillRect(x - 5, yy + 10, 10, 3);
+      if (lit){ c.shadowColor = col; c.shadowBlur = 14 + 5*Math.sin(time*4 + i) }
+      c.fillStyle = lit ? col : '#1A2130';
+      c.beginPath(); c.ellipse(x, yy, 8.5, 10.5, 0, 0, Math.PI*2); c.fill();
+      c.shadowBlur = 0;
+      c.strokeStyle = lit ? 'rgba(255,255,255,.6)' : `rgba(${RGB[o]},.6)`; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(x - 8, yy - 3.5); c.lineTo(x + 8, yy - 3.5); c.moveTo(x - 8, yy + 3.5); c.lineTo(x + 8, yy + 3.5); c.stroke();
+      if (!lit){ c.lineWidth = 2; c.beginPath(); c.ellipse(x, yy, 8.5, 10.5, 0, 0, Math.PI*2); c.stroke() }
+    }
+  }
   c.restore();
 }
 
@@ -1142,8 +1193,9 @@ function renderLevels(){
 function renderHow(){
   const list = $('howList'); list.innerHTML = '';
   const gest = [
-    ['<svg viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-7M19 5v7"/></svg>', 'גרירה = קו', 'גרור ממגדל שלך למגדל אחר. החיילים זורמים בקו כל עוד הוא קיים. לכל מגדל יש מספר קווים לפי הרמה שלו.'],
-    ['<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'שלבים 1–3', 'מגדל עולה שלב לבד לפי כמות החיילים: עד 10 — שלב 1, קו אחד. עד 20 — שלב 2, שני קווים. עד 30 — שלב 3, שלושה קווים. כשהמגדל יורד שלב, הקווים העודפים מחכים מקווקווים.'],
+    ['<svg viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-7M19 5v7"/></svg>', 'גרירה = קו', 'גרור ממגדל שלך למגדל אחר. החיילים זורמים בקו כל עוד הוא קיים — בלי להוריד מהמגדל שלך. כל חייל שמגיע מוסיף למגדל שלך או מוריד ממגדל של אויב.'],
+    ['<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'שלבים 1–3', 'מגדל עולה שלב לבד לפי כמות החיילים: עד 10 — שלב 1, קו אחד. עד 20 — שלב 2, שני קווים. עד 30 — שלב 3, שלושה קווים. חייל ממגדל בשלב 3 מוריד 3 מהאויב! כשהמגדל יורד שלב, הקווים העודפים מחכים מקווקווים.'],
+    ['<svg viewBox="0 0 24 24"><path d="M10 2h4M10 22h4M12 2v2M12 20v2"/><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M6 10h12M6 14h12"/></svg>', 'פנסים = כיוונים פנויים', 'מתחת לכל מגדל יש פנסים קטנים, אחד לכל קו שהוא יכול להחזיק. פנס דולק = אפשר לשלוח לכיוון נוסף. פנס כבוי = הקו בשימוש.'],
     ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>', 'לאן האויב תוקף', 'החצים הזזים על כל קו מראים את כיוון התנועה, וטבעת מסתובבת בצבע התוקף מסמנת את המגדל שמותקף. הקש על מגדל כדי לראות את הפרטים שלו.'],
     ['<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>', 'החלקה = חיתוך', 'החלק אצבע על קו שלך כדי לחתוך אותו. חיילים שכבר יצאו ממשיכים בדרך.'],
     ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>', 'טווח', 'לכל קו יש טווח מקסימלי. בזמן גרירה רואים אותו כעיגול מקווקו סביב המגדל.'],
@@ -1159,8 +1211,8 @@ function renderHow(){
   for (const k of Object.keys(TYPES)){
     const d = document.createElement('div'); d.className = 'card';
     const c = document.createElement('canvas'); c.width = 112; c.height = 112; c.setAttribute('aria-hidden', 'true');
-    const x = c.getContext('2d'); x.scale(112/150, 112/150);
-    drawTower(x, {x: 75, y: 100, owner: 1, t: k, u: 0, lv: 2, flash: 0}, 0, {icon: true});
+    const x = c.getContext('2d'); x.scale(112/165, 112/165);
+    drawTower(x, {x: 82, y: 138, owner: 1, t: k, u: 0, lv: 2, flash: 0}, 0, {icon: true});
     const txt = document.createElement('div');
     txt.innerHTML = '<b></b><p></p>';
     txt.querySelector('b').textContent = TYPES[k].name; txt.querySelector('p').textContent = TYPES[k].desc;
@@ -1224,7 +1276,7 @@ soundLabel();
 layout();
 requestAnimationFrame(frame);
 
-const SW_VERSION = 2;
+const SW_VERSION = 3;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + SW_VERSION).catch(() => {});
 </script>
 </body>
