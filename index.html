@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="מגדלים">
+<meta name="theme-color" content="#04060C">
+<title>מגדלים</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060C;
+  --panel:rgba(8,14,28,.9);
+  --line:rgba(0,229,255,.38);
+  --p0:#6B7A90; --p1:#00E5FF; --p2:#FF2E88; --p3:#FFB020;
+  --text:#E6F4FF; --muted:#8FA3BF; --on-neon:#03121A;
+  --glow:0 0 14px rgba(0,229,255,.55);
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:Heebo,system-ui,sans-serif;
+  overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.num{font-family:Orbitron,monospace}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:40;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+#safeb{position:fixed;bottom:0;height:var(--safe-b);width:1px;pointer-events:none;visibility:hidden}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;display:none;pointer-events:none;
+  padding:calc(var(--safe-t) + 8px) 12px 6px}
+#hud .row{display:flex;align-items:center;gap:8px}
+#hud .title{flex:1;text-align:center;font-weight:900;font-size:1.05rem;letter-spacing:.03em;text-shadow:var(--glow)}
+#hud .title small{display:block;font:700 .7rem Orbitron,monospace;color:var(--muted);letter-spacing:.2em}
+.ibtn{pointer-events:auto;width:48px;height:48px;display:grid;place-items:center;flex:none;
+  border:1.5px solid var(--line);background:var(--panel);color:var(--p1);border-radius:12px;
+  transition:transform .12s,background .15s}
+.ibtn:active{transform:scale(.92)}
+.ibtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ibtn[aria-pressed="true"]{background:var(--p1);color:var(--on-neon);box-shadow:var(--glow)}
+.ibtn .num{font-size:.85rem;font-weight:900}
+#power{margin-top:8px;height:6px;display:flex;border-radius:3px;overflow:hidden;background:#101a2b}
+#power div{transition:flex-grow .5s ease-out;min-width:0}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:calc(var(--safe-t) + 24px) 22px calc(var(--safe-b) + 24px);
+  background:
+    linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px) 0 0/40px 40px,
+    radial-gradient(ellipse at 50% 30%,#0C1A33 0%,#04060C 70%)}
+.screen.on{display:flex}
+.screen.overlay{background:rgba(2,4,10,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.screen.scroll{justify-content:flex-start;overflow-y:auto}
+
+.logo{font-weight:900;font-size:clamp(3.6rem,19vw,5.4rem);line-height:1;letter-spacing:.02em;position:relative;
+  color:var(--text);text-shadow:-3px 0 rgba(255,46,136,.75),3px 0 rgba(0,229,255,.75),0 0 28px rgba(0,229,255,.5);
+  animation:glitch 4s infinite steps(1)}
+@keyframes glitch{0%,92%,100%{transform:none}93%{transform:translateX(3px) skewX(-6deg)}95%{transform:translateX(-3px)}97%{transform:skewX(4deg)}}
+.tag{font:700 .8rem Orbitron,monospace;letter-spacing:.35em;color:var(--p1);opacity:.85;margin-bottom:22px}
+.tagline{color:var(--muted);font-weight:500;margin-top:-6px;margin-bottom:18px}
+
+.btn{width:100%;max-width:320px;min-height:60px;border-radius:12px;border:2px solid var(--line);background:var(--panel);
+  color:var(--p1);font-weight:900;font-size:1.2rem;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform .12s,box-shadow .15s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--p1);color:var(--on-neon);border-color:var(--p1);box-shadow:0 0 22px rgba(0,229,255,.45)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted);min-height:48px;font-size:1rem}
+.btn.sm{min-height:48px;font-size:1rem;padding:0 14px}
+.btn:disabled{opacity:1;color:var(--muted);border-color:rgba(143,163,191,.3);box-shadow:none;cursor:default;
+  background:repeating-linear-gradient(-45deg,rgba(143,163,191,.08) 0 6px,transparent 6px 12px),var(--panel)}
+.btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+h2{font-weight:900;font-size:1.8rem;text-shadow:var(--glow)}
+.topbar{width:100%;max-width:420px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.topbar h2{flex:1;text-align:center}
+.topbar .spacer{width:48px}
+
+#grid{width:100%;max-width:420px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lvl{aspect-ratio:1;min-height:88px;border-radius:14px;border:2px solid var(--line);background:var(--panel);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;position:relative}
+.lvl .n{font:900 1.6rem Orbitron,monospace;color:var(--p1)}
+.lvl .nm{font-weight:700;font-size:.8rem;color:var(--text);text-align:center;line-height:1.15}
+.lvl .tm{font:700 .65rem Orbitron,monospace;color:var(--muted)}
+.lvl.done{border-color:var(--p1);box-shadow:inset 0 0 18px rgba(0,229,255,.18)}
+.lvl.done::after{content:"";position:absolute;top:8px;left:8px;width:10px;height:10px;background:var(--p1);transform:rotate(45deg);box-shadow:0 0 8px var(--p1)}
+.lvl:disabled{background:repeating-linear-gradient(-45deg,rgba(143,163,191,.07) 0 6px,transparent 6px 12px),var(--panel);border-color:rgba(143,163,191,.25)}
+.lvl:disabled .n{color:var(--muted)}
+.lvl:disabled .nm{color:var(--muted)}
+
+.endT{font-size:2.8rem;font-weight:900}
+.endT.win{color:var(--p1);text-shadow:0 0 24px rgba(0,229,255,.7)}
+.endT.lose{color:var(--p2);text-shadow:0 0 24px rgba(255,46,136,.7)}
+.endS{color:var(--muted);font-weight:500;margin-bottom:10px;text-align:center}
+.endS .num{color:var(--text)}
+
+/* how-to */
+.how{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}
+.how .card{display:flex;gap:12px;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.how canvas{width:56px;height:56px;flex:none}
+.how b{display:block;font-weight:900;font-size:1.05rem;color:var(--p1)}
+.how p{font-size:.92rem;color:var(--text);line-height:1.4}
+.how h3{font-weight:900;font-size:1.1rem;margin-top:8px;color:var(--muted);letter-spacing:.05em}
+.how .g{width:56px;height:56px;flex:none;display:grid;place-items:center;color:var(--p1)}
+.how .g svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* tower panel */
+#tp{position:fixed;z-index:15;width:230px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 18px rgba(0,229,255,.15);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#tp[hidden]{display:none}
+#tp .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#tpName{font-weight:900;font-size:1.15rem}
+#tpLv{font-size:.75rem;color:var(--muted)}
+#tpOwner{font-size:.8rem;font-weight:700}
+#tpDesc{font-size:.88rem;line-height:1.4;color:var(--text);margin:6px 0 10px}
+#tp .acts{display:flex;flex-direction:column;gap:8px}
+#tp .acts .btn{max-width:none}
+
+/* hint toast */
+#hint{position:fixed;z-index:12;left:12px;right:12px;bottom:calc(var(--safe-b) + 14px);margin:auto;max-width:440px;
+  background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;
+  box-shadow:0 0 22px rgba(0,229,255,.18);transition:opacity .35s,transform .35s;pointer-events:auto}
+#hint.off{opacity:0;transform:translateY(16px);pointer-events:none}
+#hint svg{width:22px;height:22px;flex:none;stroke:var(--p1);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+#hint p{font-size:.95rem;line-height:1.45;font-weight:500}
+
+@media (prefers-reduced-motion:reduce){
+  .logo{animation:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="scan" aria-hidden="true"></div>
+<div id="safeb"></div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="row">
+    <button class="ibtn" id="bPause" aria-label="השהיה">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+    <div class="title"><span id="hudName"></span><small id="hudTime" class="num">0:00</small></div>
+    <button class="ibtn" id="bSpeed" aria-label="מהירות כפולה" aria-pressed="false"><span class="num">×2</span></button>
+  </div>
+  <div id="power" aria-hidden="true"></div>
+</div>
+
+<!-- tower panel -->
+<div id="tp" hidden>
+  <div class="hd"><span id="tpName"></span><span id="tpLv" class="num"></span></div>
+  <div id="tpOwner"></div>
+  <p id="tpDesc"></p>
+  <div class="acts">
+    <button class="btn sm primary" id="tpUp"></button>
+    <button class="btn sm" id="tpCut">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
+      נתק קווים
+    </button>
+  </div>
+</div>
+
+<!-- hint -->
+<div id="hint" class="off" role="status">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+  <p id="hintText"></p>
+</div>
+
+<!-- home -->
+<section class="screen on" id="sHome">
+  <div class="tag">TOWER // CONQUEST</div>
+  <h1 class="logo">מגדלים</h1>
+  <p class="tagline">כבוש. שדרג. שלוט.</p>
+  <button class="btn primary" id="bCampaign">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
+    קמפיין
+  </button>
+  <button class="btn" id="bQuick">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
+    קרב מהיר
+  </button>
+  <button class="btn" id="bHow">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+    איך משחקים
+  </button>
+  <button class="btn ghost" id="bSound" aria-pressed="true"></button>
+</section>
+
+<!-- levels -->
+<section class="screen scroll" id="sLevels">
+  <div class="topbar">
+    <button class="ibtn" data-go="sHome" aria-label="חזרה">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <h2>קמפיין</h2><span class="spacer"></span>
+  </div>
+  <div id="grid"></div>
+</section>
+
+<!-- how to -->
+<section class="screen scroll" id="sHow">
+  <div class="topbar">
+    <button class="ibtn" data-go="sHome" aria-label="חזרה">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <h2>איך משחקים</h2><span class="spacer"></span>
+  </div>
+  <div class="how" id="howList"></div>
+</section>
+
+<!-- pause -->
+<section class="screen overlay" id="sPause">
+  <h2>הושהה</h2>
+  <button class="btn primary" id="bResume">המשך</button>
+  <button class="btn" id="bRestart">התחל מחדש</button>
+  <button class="btn" id="bQuit">יציאה</button>
+</section>
+
+<!-- end -->
+<section class="screen overlay" id="sEnd">
+  <div class="endT" id="endT"></div>
+  <div class="endS" id="endS"></div>
+  <button class="btn primary" id="bNext">השלב הבא</button>
+  <button class="btn" id="bAgain">שוב</button>
+  <button class="btn" id="bEndQuit">יציאה</button>
+</section>
+
+<script>
+'use strict';
+/* ================== constants ================== */
+const W = 900, H = 1500;
+const COL = {0:'#6B7A90', 1:'#00E5FF', 2:'#FF2E88', 3:'#FFB020'};
+const RGB = {0:'107,122,144', 1:'0,229,255', 2:'255,46,136', 3:'255,176,32'};
+const OWNER_NAME = {0:'ניטרלי', 1:'שלך', 2:'אויב ורוד', 3:'אויב כתום'};
+const TYPES = {
+  c:{name:'ליבה',   gen:1,   desc:'מגדל בסיסי. מייצר חיילים בקצב רגיל.'},
+  g:{name:'כור',    gen:2,   desc:'מייצר חיילים פי 2 מהר. מטרה ראשונה כמעט תמיד.'},
+  f:{name:'מבצר',   gen:.6,  desc:'כל חייל שתוקף אותו עושה רק חצי נזק. מייצר לאט.'},
+  l:{name:'לייזר',  gen:.7,  desc:'יורה על חיילי אויב שעוברים בטווח שלו. גם כשהוא ניטרלי — על כולם.'},
+  r:{name:'ממסר',   gen:.8,  desc:'חיילים שיוצאים ממנו טסים פי 2 מהר, והוא מחזיק קו אחד נוסף.'},
+  n:{name:'נקסוס',  gen:0,   desc:'לא מייצר בעצמו, אבל כל המגדלים שלך מייצרים מהר יותר ב-50% כל עוד הוא שלך.'},
+};
+const RANGE = [0, 400, 540, 700];
+const CAP = [0, 30, 60, 99];
+const UPCOST = [0, 10, 20, 0];
+const SEND = [0, .6, .48, .38];
+const LASER_INT = [0, .8, .6, .45];
+const LASER_R = [0, 190, 230, 270];
+const BASE_GEN = .9, SPEED = 150, HIT = 90, SNAP = 115;
+const AI_BONUS = {n:22, g:14, r:6, l:4, f:-4, c:0};
+
+/* ================== levels ================== */
+// [x,y,owner,type,units,level] in 0..100 grid. S() mirrors the map point-symmetrically (owner 1 -> 2).
+function S(list){
+  const out = [];
+  for (const e of list){
+    out.push(e);
+    if (!(e[0] === 50 && e[1] === 50)) out.push([100 - e[0], 100 - e[1], e[2] === 1 ? 2 : e[2], e[3], e[4], e[5]]);
+  }
+  return out;
+}
+const LEVELS = [
+  {n:'מגע ראשון', ai:[3,1.6,.05], h:'גרור מהמגדל הכחול שלך למגדל אחר כדי לשלוח אליו חיילים. כבוש את כל המגדלים.',
+   t:S([[50,92,1,'c',12,1],[25,70,0,'c',6,1],[75,70,0,'c',6,1],[50,50,0,'c',10,1]])},
+  {n:'שדרוג', ai:[2.7,1.5,.08], h:'הקש על מגדל שלך כדי לשדרג אותו: עוד קו, טווח ארוך יותר וייצור מהיר יותר.',
+   t:S([[50,90,1,'c',18,1],[18,74,0,'c',4,1],[82,74,0,'c',4,1],[50,68,0,'c',6,1],[50,50,0,'c',15,1]])},
+  {n:'כור', ai:[2.5,1.4,.1], h:'כור (העיגול) מייצר פי 2 מהר. טיפ: החלק אצבע על קו שלך כדי לחתוך אותו.',
+   t:S([[30,90,1,'c',12,1],[72,86,0,'g',10,1],[18,68,0,'c',5,1],[56,66,0,'g',14,1],[50,50,0,'c',12,1]])},
+  {n:'מבצר', ai:[2.4,1.4,.12], h:'מבצר (המתומן): כל תוקף עושה רק חצי נזק. קשה לכבוש, קל להחזיק.',
+   t:S([[50,90,1,'c',14,1],[50,70,0,'f',10,1],[18,76,0,'c',5,1],[82,76,0,'c',5,1],[22,54,0,'c',6,1],[50,50,0,'f',16,1]])},
+  {n:'לייזר', ai:[2.3,1.4,.12], h:'לייזר (המשולש) יורה על חיילים שעוברים בטווח המקווקו שלו — גם כשהוא ניטרלי.',
+   t:S([[50,92,1,'c',14,1],[50,72,0,'l',8,1],[16,72,0,'c',6,1],[84,72,0,'c',6,1],[24,52,0,'c',6,1],[50,50,0,'c',14,1]])},
+  {n:'ממסר', ai:[2.2,1.3,.14], h:'ממסר (המעוין): חיילים שיוצאים ממנו טסים פי 2 מהר, והוא מחזיק קו נוסף.',
+   t:S([[50,90,1,'r',10,1],[22,76,0,'c',6,1],[78,76,0,'c',6,1],[50,68,0,'g',12,1],[15,54,0,'c',6,1],[50,50,0,'f',18,1]])},
+  {n:'נקסוס', ai:[2.1,1.3,.15], h:'נקסוס (הכוכב) לא מייצר בעצמו — אבל כל המגדלים שלך מייצרים מהר יותר ב-50% כל עוד הוא שלך.',
+   t:S([[50,92,1,'c',14,1],[25,76,0,'c',6,1],[75,76,0,'c',6,1],[20,56,0,'c',6,1],[80,56,0,'g',8,1],[50,50,0,'n',25,1]])},
+  {n:'משולש', ai:[2.2,1.3,.15], h:'שני אויבים — והם נלחמים גם אחד בשני. תן להם להחליש זה את זה.',
+   t:[[50,92,1,'c',15,1],[12,10,2,'c',15,1],[88,10,3,'c',15,1],[28,74,0,'c',6,1],[72,74,0,'c',6,1],[50,50,0,'n',20,1],
+      [18,46,0,'g',8,1],[82,46,0,'g',8,1],[50,24,0,'f',12,1],[30,26,0,'c',6,1],[70,26,0,'c',6,1]]},
+  {n:'מבוך לייזרים', ai:[2,1.25,.16], h:'הלייזרים שולטים במרכז. חפש מסלול שעוקף את הטווח שלהם.',
+   t:S([[50,92,1,'c',16,1],[22,70,0,'l',10,1],[78,70,0,'l',10,1],[50,78,0,'c',5,1],[12,60,0,'g',10,1],[88,60,0,'c',6,1],[50,50,0,'l',15,2]])},
+  {n:'חומות', ai:[1.9,1.25,.18], h:'האויב מתבצר. שדרג את הכור כדי לבנות כוח לפני שאתה פורץ.',
+   t:S([[50,92,1,'g',12,1],[20,76,0,'f',14,1],[80,76,0,'f',14,1],[50,74,0,'c',4,1],[28,58,0,'r',8,1],[72,60,0,'c',6,1],[50,50,0,'n',30,1]])},
+  {n:'נחיתות', ai:[1.8,1.2,.18], h:'האויב התחיל עם יתרון. חכה שיתקוף — ואז כבוש את מה שהשאיר ריק.',
+   t:[[50,92,1,'c',20,2],[50,8,2,'g',20,2],[25,12,2,'c',10,1],[75,12,2,'c',10,1],[25,74,0,'c',6,1],[75,74,0,'c',6,1],
+      [15,50,0,'g',10,1],[85,50,0,'f',12,1],[50,52,0,'n',22,1],[30,32,0,'c',8,1],[70,32,0,'l',8,1]]},
+  {n:'מלחמת שלושה', ai:[1.8,1.2,.2], h:'שלושה צבאות, נקסוס אחד. מי שמחזיק את המרכז — מנצח.',
+   t:[[15,90,1,'c',14,1],[85,90,3,'c',14,1],[50,8,2,'c',14,1],[50,50,0,'n',30,2],[50,82,0,'l',10,1],[30,66,0,'c',6,1],
+      [70,66,0,'c',6,1],[25,36,0,'g',8,1],[75,36,0,'g',8,1],[50,26,0,'f',10,1],[12,62,0,'r',6,1],[88,62,0,'r',6,1]]},
+  {n:'רשת', ai:[1.6,1.15,.22], h:'הרבה מגדלים, מעט זמן. פזר קווים — אל תשים הכל על מטרה אחת.',
+   t:S([[50,93,1,'c',15,1],[20,86,0,'c',5,1],[80,86,0,'c',5,1],[35,74,0,'g',8,1],[65,74,0,'r',8,1],[12,64,0,'c',5,1],
+        [88,64,0,'l',8,1],[50,62,0,'f',12,1],[28,56,0,'c',6,1],[72,56,0,'c',6,1],[50,50,0,'n',20,1]])},
+  {n:'מצודה', ai:[1.5,1.1,.22], h:'מבצר ברמה 3 צריך הרבה מאוד חיילים. קודם תחנוק אותו — כבוש את כל מה שמסביב.',
+   t:[[50,92,1,'c',16,1],[20,86,1,'g',6,1],[50,10,2,'f',40,3],[22,20,2,'l',10,1],[78,20,2,'g',10,1],[30,70,0,'c',6,1],
+      [70,70,0,'c',6,1],[50,60,0,'r',8,1],[15,48,0,'g',10,1],[85,48,0,'c',8,1],[50,40,0,'n',20,1],[32,32,0,'c',8,1],[68,32,0,'f',10,1]]},
+  {n:'הכתר', ai:[1.3,1.05,.25], h:'הקרב האחרון. שני אויבים, הרבה לייזרים, נקסוס ברמה 2 באמצע.',
+   t:[[50,93,1,'c',18,1],[10,8,2,'g',18,1],[90,8,3,'g',18,1],[30,82,0,'c',6,1],[70,82,0,'l',10,1],[15,66,0,'g',8,1],
+      [85,66,0,'r',8,1],[50,68,0,'f',14,1],[32,52,0,'c',8,1],[68,52,0,'c',8,1],[50,40,0,'n',30,2],[15,34,0,'l',10,1],
+      [85,34,0,'l',10,1],[30,20,0,'f',12,1],[70,20,0,'f',12,1],[50,14,0,'c',8,1]]},
+];
+
+/* ================== storage ================== */
+const SK = 'migdalim-v1';
+let SAVE;
+try { SAVE = JSON.parse(localStorage.getItem(SK)) } catch(e) {}
+SAVE = Object.assign({done:{}, sound:true, qwins:0}, SAVE || {});
+const persist = () => { try { localStorage.setItem(SK, JSON.stringify(SAVE)) } catch(e) {} };
+
+/* ================== audio / haptics ================== */
+let AC = null;
+function snd(f1, f2, dur, type = 'sine', vol = .07){
+  if (!SAVE.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + .02);
+  } catch(e) {}
+}
+const tick = (ms = 12) => { try { navigator.vibrate && navigator.vibrate(ms) } catch(e) {} };
+
+/* ================== canvas / layout ================== */
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+let dpr = 1, cw = 0, ch = 0, scale = 1, offX = 0, offY = 0, bg = null;
+
+function layout(){
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cw = innerWidth; ch = innerHeight;
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  const hudOn = $('hud').style.display === 'block';
+  const top = (hudOn ? $('hud').getBoundingClientRect().bottom : 0) + 6;
+  const bot = $('safeb').getBoundingClientRect().height + 10;
+  scale = Math.min((cw - 12) / W, (ch - top - bot) / H);
+  offX = (cw - W * scale) / 2;
+  offY = top + ((ch - top - bot) - H * scale) / 2;
+  buildBG();
+}
+function buildBG(){
+  bg = document.createElement('canvas');
+  bg.width = cv.width; bg.height = cv.height;
+  const b = bg.getContext('2d');
+  b.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const gr = b.createRadialGradient(cw/2, ch*.45, 0, cw/2, ch*.45, Math.max(cw, ch)*.8);
+  gr.addColorStop(0, '#0B1730'); gr.addColorStop(1, '#03050A');
+  b.fillStyle = gr; b.fillRect(0, 0, cw, ch);
+  b.setTransform(dpr*scale, 0, 0, dpr*scale, dpr*offX, dpr*offY);
+  b.strokeStyle = 'rgba(0,229,255,.06)'; b.lineWidth = 1.5;
+  b.beginPath();
+  for (let x = 0; x <= W; x += 60){ b.moveTo(x, 0); b.lineTo(x, H) }
+  for (let y = 0; y <= H; y += 60){ b.moveTo(0, y); b.lineTo(W, y) }
+  b.stroke();
+  // corner brackets
+  b.strokeStyle = 'rgba(0,229,255,.45)'; b.lineWidth = 4;
+  const k = 50;
+  [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]].forEach(([x,y,sx,sy]) => {
+    b.beginPath(); b.moveTo(x + sx*k, y); b.lineTo(x, y); b.lineTo(x, y + sy*k); b.stroke();
+  });
+}
+const toWorld = e => ({x:(e.clientX - offX) / scale, y:(e.clientY - offY) / scale});
+const toScreen = (x, y) => ({x:offX + x*scale, y:offY + y*scale});
+
+/* ================== game state ================== */
+let G = null;        // current match
+let running = false, paused = false, speed = 1;
+let now = 0;         // animation clock (s)
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const radius = t => t.t === 'n' ? 54 : 46;
+const maxLinks = t => t.lv + (t.t === 'r' ? 1 : 0);
+
+function makeMatch(def, idx){
+  let id = 0;
+  const towers = def.t.map(([x, y, owner, t, u, lv]) => ({
+    id: id++, x: 60 + x*7.8, y: 80 + y*13.4, owner, t, u, lv,
+    laserT: Math.random(), flash: 0,
+  }));
+  return {
+    idx, def, towers, links: [], units: [], fx: [], beams: [], parts: [],
+    time: 0, over: null, overT: 0,
+    ai: {int: def.ai[0], bold: def.ai[1], up: def.ai[2], hate: 6},
+    aiT: {2: 1.2, 3: 1.6},
+  };
+}
+
+/* ---------- links ---------- */
+function addLink(a, b, owner){
+  if (G.links.some(l => l.from === a && l.to === b)) return false;
+  const rev = G.links.find(l => l.from === b && l.to === a && l.owner === owner);
+  if (rev) removeLink(rev);
+  const mine = G.links.filter(l => l.from === a);
+  if (mine.length >= maxLinks(a)) removeLink(mine[0]);
+  G.links.push({from: a, to: b, owner, acc: SEND[a.lv] * .7, born: G.time});
+  return true;
+}
+function removeLink(l){ const i = G.links.indexOf(l); if (i >= 0) G.links.splice(i, 1) }
+
+function upgrade(t){
+  if (t.lv >= 3 || t.u < UPCOST[t.lv]) return false;
+  t.u -= UPCOST[t.lv]; t.lv++;
+  G.fx.push({x: t.x, y: t.y, r: radius(t), life: 1, col: COL[t.owner], grow: 90});
+  if (t.owner === 1){ snd(520, 1040, .22, 'square', .035); tick(20) }
+  return true;
+}
+
+function spawn(l){
+  const a = l.from, b = l.to;
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+  const ra = radius(a), rb = radius(b);
+  G.units.push({x: a.x + dx/len*ra, y: a.y + dy/len*ra, vx: dx/len, vy: dy/len,
+    rem: len - ra - rb, sp: SPEED * (a.t === 'r' ? 2 : 1), owner: l.owner, to: b, dead: false});
+}
+
+function capture(t, owner){
+  const prev = t.owner;
+  t.owner = owner; t.u = 1; t.lv = Math.max(1, t.lv - 1);
+  for (let i = G.links.length - 1; i >= 0; i--) if (G.links[i].from === t) G.links.splice(i, 1);
+  t.flash = 1;
+  G.fx.push({x: t.x, y: t.y, r: radius(t), life: 1, col: COL[owner], grow: 160});
+  for (let i = 0; i < 18; i++){
+    const a = Math.random()*Math.PI*2, s = 120 + Math.random()*220;
+    G.parts.push({x: t.x, y: t.y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: .6 + Math.random()*.4, col: COL[owner]});
+  }
+  if (owner === 1){ snd(440, 880, .18, 'triangle', .07); tick(25) }
+  else if (prev === 1){ snd(380, 140, .28, 'sawtooth', .04); tick(40) }
+  if (panelTower === t) openPanel(t);
+}
+
+/* ---------- update ---------- */
+function update(dt){
+  G.time += dt;
+  const T = G.towers;
+
+  // nexus bonus
+  const nex = {1:0, 2:0, 3:0};
+  for (const t of T) if (t.t === 'n' && t.owner > 0) nex[t.owner]++;
+
+  // generation
+  for (const t of T){
+    t.flash = Math.max(0, t.flash - dt*2);
+    if (t.owner === 0) continue;
+    const cap = CAP[t.lv];
+    const rate = BASE_GEN * TYPES[t.t].gen * (1 + .25*(t.lv - 1)) * (1 + .5*nex[t.owner]);
+    if (t.u < cap) t.u = Math.min(cap, t.u + rate*dt);
+    else if (t.u > cap) t.u = Math.max(cap, t.u - 1.5*dt);
+  }
+
+  // sending
+  for (const l of G.links){
+    l.acc += dt;
+    const iv = SEND[l.from.lv];
+    while (l.acc >= iv){
+      if (l.from.u >= 1){ l.from.u -= 1; spawn(l); l.acc -= iv }
+      else { l.acc = iv; break }
+    }
+  }
+
+  // movement + arrival
+  for (const u of G.units){
+    if (u.dead) continue;
+    const s = u.sp*dt;
+    u.x += u.vx*s; u.y += u.vy*s; u.rem -= s;
+    if (u.rem <= 0){
+      u.dead = true;
+      const t = u.to;
+      if (t.owner === u.owner) t.u += 1;
+      else {
+        t.u -= t.t === 'f' ? .5 : 1;
+        t.flash = Math.max(t.flash, .35);
+        if (t.u < 0) capture(t, u.owner);
+      }
+    }
+  }
+
+  // collisions between enemy units
+  const U = G.units;
+  for (let i = 0; i < U.length; i++){
+    const a = U[i]; if (a.dead) continue;
+    for (let j = i + 1; j < U.length; j++){
+      const b = U[j]; if (b.dead || b.owner === a.owner) continue;
+      const dx = a.x - b.x, dy = a.y - b.y;
+      if (dx*dx + dy*dy < 256){
+        a.dead = b.dead = true;
+        G.parts.push({x: (a.x+b.x)/2, y: (a.y+b.y)/2, vx: 0, vy: 0, life: .35, col: '#FFFFFF', spark: 1});
+        break;
+      }
+    }
+  }
+
+  // lasers
+  for (const t of T){
+    if (t.t !== 'l') continue;
+    t.laserT -= dt;
+    if (t.laserT > 0) continue;
+    const R = LASER_R[t.lv]; let best = null, bd = R*R;
+    for (const u of U){
+      if (u.dead || u.owner === t.owner) continue;
+      const dx = u.x - t.x, dy = u.y - t.y, d = dx*dx + dy*dy;
+      if (d < bd){ bd = d; best = u }
+    }
+    if (best){
+      best.dead = true;
+      G.beams.push({x1: t.x, y1: t.y, x2: best.x, y2: best.y, life: .18, col: COL[t.owner]});
+      t.laserT = LASER_INT[t.lv];
+    } else t.laserT = .1;
+  }
+
+  G.units = U.filter(u => !u.dead);
+
+  // fx
+  for (const f of G.fx) f.life -= dt*1.6;
+  G.fx = G.fx.filter(f => f.life > 0);
+  for (const b of G.beams) b.life -= dt;
+  G.beams = G.beams.filter(b => b.life > 0);
+  for (const p of G.parts){ p.life -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .92; p.vy *= .92 }
+  G.parts = G.parts.filter(p => p.life > 0);
+
+  // AI
+  for (const f of [2, 3]){
+    G.aiT[f] -= dt;
+    if (G.aiT[f] <= 0){ G.aiT[f] = G.ai.int * (.8 + Math.random()*.4); aiThink(f) }
+  }
+
+  // end check
+  if (!G.over){
+    const alive = new Set();
+    for (const t of T) if (t.owner > 0) alive.add(t.owner);
+    for (const u of G.units) alive.add(u.owner);
+    if (!alive.has(1)) endMatch(false);
+    else if (alive.size === 1) endMatch(true);
+  }
+}
+
+/* ---------- AI ---------- */
+function aiThink(f){
+  const mine = G.towers.filter(t => t.owner === f);
+  if (!mine.length) return;
+  const cfg = G.ai;
+  const inc = new Map();
+  for (const u of G.units){
+    let m = inc.get(u.to); if (!m){ m = {}; inc.set(u.to, m) }
+    m[u.owner] = (m[u.owner] || 0) + 1;
+  }
+  const threat = b => {
+    const m = inc.get(b) || {}; let e = 0;
+    for (const k in m) if (+k !== b.owner) e += m[k];
+    return e - (m[b.owner] || 0);
+  };
+  const defense = b => b.u * (b.t === 'f' ? 2 : 1) + (b.owner > 0 ? 4 : 0) + (b.t === 'l' ? 6 : 0);
+
+  for (const t of mine){
+    // prune links
+    for (const l of G.links.filter(l => l.from === t)){
+      if (l.to.owner === f && threat(l.to) <= 0 && l.to.u > 6) removeLink(l);
+      else if (l.to.owner !== f && defense(l.to) > t.u*2.5 + 25 && Math.random() < .35) removeLink(l);
+      else if (l.to.owner !== f && t.u < 1.5 && Math.random() < .2) removeLink(l); // drained for nothing: regroup
+    }
+    const th = threat(t);
+    if (t.lv < 3 && th <= 0 && t.u >= UPCOST[t.lv] + 6 && Math.random() < cfg.up){ upgrade(t); continue }
+    const cur = G.links.filter(l => l.from === t);
+    if (cur.length >= maxLinks(t) || t.u < 4) continue;
+    let best = null, bs = -1e9;
+    for (const b of G.towers){
+      if (b === t) continue;
+      const d = dist(t, b);
+      if (d > RANGE[t.lv] || cur.some(l => l.to === b)) continue;
+      let s;
+      if (b.owner === f){
+        const tb = threat(b);
+        if (tb <= b.u*.6) continue;
+        s = 70 + tb - b.u;
+      } else {
+        const def = defense(b) - Math.max(0, threat(b))*.5;
+        if (t.u < def*cfg.bold) continue;
+        s = 60 - def - d/25 + (AI_BONUS[b.t] || 0) + (b.owner === 1 ? cfg.hate : 0) + (b.owner === 0 ? 4 : 0) + Math.random()*8;
+      }
+      if (s > bs){ bs = s; best = b }
+    }
+    if (best) addLink(t, best, f);
+  }
+}
+
+/* ================== rendering ================== */
+function poly(c, n, R, rot, inner){
+  c.beginPath();
+  const m = inner ? n*2 : n;
+  for (let i = 0; i < m; i++){
+    const a = rot + i*2*Math.PI/m, r = inner && i % 2 ? R*inner : R;
+    const x = Math.cos(a)*r, y = Math.sin(a)*r;
+    i ? c.lineTo(x, y) : c.moveTo(x, y);
+  }
+  c.closePath();
+}
+function shape(c, ty, R){
+  switch (ty){
+    case 'c': poly(c, 6, R, -Math.PI/2); break;
+    case 'g': c.beginPath(); c.arc(0, 0, R, 0, Math.PI*2); break;
+    case 'f': poly(c, 8, R*1.02, Math.PI/8); break;
+    case 'l': c.save(); c.translate(0, -R*.18); poly(c, 3, R*1.3, -Math.PI/2); c.restore(); break;
+    case 'r': poly(c, 4, R*1.2, -Math.PI/2); break;
+    case 'n': poly(c, 8, R*1.08, -Math.PI/2, .8); break;
+  }
+}
+function drawTower(c, t, time, opts = {}){
+  const col = COL[t.owner], rgb = RGB[t.owner], R = radius(t);
+  c.save(); c.translate(t.x, t.y);
+  if (t.t === 'l' && !opts.icon){
+    c.setLineDash([8, 12]); c.lineDashOffset = -time*10;
+    c.strokeStyle = `rgba(${rgb},.2)`; c.lineWidth = 2;
+    c.beginPath(); c.arc(0, 0, LASER_R[t.lv], 0, Math.PI*2); c.stroke(); c.setLineDash([]);
+  }
+  // body
+  c.shadowColor = col; c.shadowBlur = t.owner ? 22 + t.flash*30 : 6;
+  c.fillStyle = t.flash > 0 ? `rgba(${rgb},${.15 + t.flash*.35})` : '#0A1222';
+  c.strokeStyle = col; c.lineWidth = 5;
+  shape(c, t.t, R); c.fill(); c.stroke();
+  c.shadowBlur = 0;
+  // decoration per type
+  c.strokeStyle = `rgba(${rgb},.55)`; c.lineWidth = 3;
+  switch (t.t){
+    case 'c': poly(c, 6, R - 10, -Math.PI/2); c.globalAlpha = .45; c.stroke(); c.globalAlpha = 1; break;
+    case 'g':
+      for (let i = 0; i < 3; i++){
+        const a = time*2 + i*2*Math.PI/3;
+        c.beginPath(); c.arc(0, 0, R + 10, a, a + .9); c.stroke();
+      }
+      break;
+    case 'f': poly(c, 8, R - 10, Math.PI/8); c.stroke(); break;
+    case 'l': c.save(); c.translate(0, -R*.18); poly(c, 3, R*1.3 - 14, -Math.PI/2); c.globalAlpha = .4; c.stroke(); c.restore(); break;
+    case 'r':
+      c.save(); c.setLineDash([10, 10]); c.lineDashOffset = -time*40;
+      poly(c, 4, R*1.2 - 12, -Math.PI/2); c.stroke(); c.restore(); break;
+    case 'n':
+      c.fillStyle = col;
+      for (let i = 0; i < 3; i++){
+        const a = -time*1.4 + i*2*Math.PI/3;
+        c.beginPath(); c.arc(Math.cos(a)*(R + 18), Math.sin(a)*(R + 18), 5, 0, Math.PI*2); c.fill();
+      }
+      break;
+  }
+  if (opts.icon){ c.restore(); return }
+  // number
+  c.fillStyle = '#EAF6FF';
+  c.font = '900 30px Orbitron, monospace';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(Math.floor(t.u), 0, t.t === 'l' ? 6 : 2);
+  // level pips
+  c.fillStyle = col;
+  for (let i = 0; i < t.lv; i++){
+    const x = (i - (t.lv - 1)/2)*18, y = R + 22;
+    c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x + 6, y); c.lineTo(x, y + 6); c.lineTo(x - 6, y); c.closePath(); c.fill();
+  }
+  // upgrade available chevron (player)
+  if (t.owner === 1 && t.lv < 3 && t.u >= UPCOST[t.lv]){
+    const y = -R - 22 - Math.sin(time*5)*4;
+    c.strokeStyle = col; c.lineWidth = 5; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(-11, y + 6); c.lineTo(0, y - 5); c.lineTo(11, y + 6); c.stroke();
+  }
+  c.restore();
+}
+
+function render(){
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (bg) ctx.drawImage(bg, 0, 0);
+  if (!G) return;
+  ctx.setTransform(dpr*scale, 0, 0, dpr*scale, dpr*offX, dpr*offY);
+  const time = now;
+
+  // drag range ring
+  if (drag && drag.from.owner === 1 && drag.moved){
+    const a = drag.from;
+    ctx.setLineDash([10, 14]); ctx.strokeStyle = 'rgba(0,229,255,.35)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(a.x, a.y, RANGE[a.lv], 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // links
+  ctx.lineCap = 'round';
+  for (const l of G.links){
+    const a = l.from, b = l.to, rgb = RGB[l.owner];
+    const k = Math.min(1, (G.time - l.born)*4);
+    const x2 = a.x + (b.x - a.x)*k, y2 = a.y + (b.y - a.y)*k;
+    ctx.strokeStyle = `rgba(${rgb},.22)`; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.strokeStyle = `rgba(${rgb},.75)`; ctx.lineWidth = 3;
+    ctx.setLineDash([6, 20]); ctx.lineDashOffset = -time*(a.t === 'r' ? 160 : 80);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // drag line
+  if (drag && drag.from.owner === 1 && drag.moved){
+    const a = drag.from, tgt = towerAt(drag.x, drag.y, SNAP);
+    const ok = tgt && tgt !== a && dist(a, tgt) <= RANGE[a.lv];
+    const bad = tgt && tgt !== a && !ok;
+    const ex = tgt && tgt !== a ? tgt.x : drag.x, ey = tgt && tgt !== a ? tgt.y : drag.y;
+    ctx.strokeStyle = bad ? 'rgba(255,46,136,.9)' : 'rgba(0,229,255,.9)';
+    ctx.lineWidth = 5; ctx.setLineDash([16, 10]); ctx.lineDashOffset = -time*60;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
+    if (tgt && tgt !== a){
+      ctx.strokeStyle = bad ? '#FF2E88' : '#00E5FF'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(tgt.x, tgt.y, radius(tgt) + 16 + Math.sin(time*8)*3, 0, Math.PI*2); ctx.stroke();
+    }
+  }
+
+  // towers
+  for (const t of G.towers) drawTower(ctx, t, time);
+
+  // selection
+  if (panelTower){
+    ctx.strokeStyle = COL[panelTower.owner]; ctx.lineWidth = 3; ctx.setLineDash([12, 8]); ctx.lineDashOffset = -time*30;
+    ctx.beginPath(); ctx.arc(panelTower.x, panelTower.y, radius(panelTower) + 30, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // units (additive glow)
+  ctx.globalCompositeOperation = 'lighter';
+  for (const o of [1, 2, 3]){
+    const list = G.units.filter(u => u.owner === o);
+    if (!list.length) continue;
+    ctx.fillStyle = `rgba(${RGB[o]},.22)`;
+    ctx.beginPath();
+    for (const u of list){ ctx.moveTo(u.x + 12, u.y); ctx.arc(u.x, u.y, 12, 0, Math.PI*2) }
+    ctx.fill();
+    ctx.fillStyle = COL[o];
+    ctx.beginPath();
+    for (const u of list){ ctx.moveTo(u.x + 5.5, u.y); ctx.arc(u.x, u.y, 5.5, 0, Math.PI*2) }
+    ctx.fill();
+  }
+  // beams
+  for (const b of G.beams){
+    ctx.strokeStyle = b.col; ctx.globalAlpha = b.life/.18; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // particles
+  for (const p of G.parts){
+    ctx.fillStyle = p.col; ctx.globalAlpha = Math.min(1, p.life*2);
+    const s = p.spark ? 14*(p.life/.35) : 6;
+    ctx.fillRect(p.x - s/2, p.y - s/2, s, s);
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  // rings
+  for (const f of G.fx){
+    ctx.strokeStyle = f.col; ctx.globalAlpha = f.life; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r + (1 - f.life)*f.grow, 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // cut trail
+  if (cut && cut.pts.length > 1){
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.beginPath(); cut.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+  }
+}
+
+/* ---------- HUD ---------- */
+function updateHUD(){
+  const tot = {1:0, 2:0, 3:0};
+  for (const t of G.towers) if (t.owner) tot[t.owner] += t.u;
+  for (const u of G.units) tot[u.owner]++;
+  const p = $('power');
+  [1, 2, 3].forEach((o, i) => { p.children[i].style.flexGrow = tot[o].toFixed(1) });
+  $('hudTime').textContent = fmt(G.time);
+  if (panelTower) refreshPanel();
+}
+const fmt = s => { s = Math.floor(s); return Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0') };
+
+/* ================== input ================== */
+let drag = null, cut = null, panelTower = null;
+function towerAt(x, y, r = HIT){
+  let best = null, bd = r*r;
+  for (const t of G.towers){
+    const d = (t.x - x)**2 + (t.y - y)**2;
+    if (d < bd){ bd = d; best = t }
+  }
+  return best;
+}
+function segX(p1, p2, p3, p4){
+  const d = (p2.x - p1.x)*(p4.y - p3.y) - (p2.y - p1.y)*(p4.x - p3.x);
+  if (!d) return false;
+  const u = ((p3.x - p1.x)*(p4.y - p3.y) - (p3.y - p1.y)*(p4.x - p3.x))/d;
+  const v = ((p3.x - p1.x)*(p2.y - p1.y) - (p3.y - p1.y)*(p2.x - p1.x))/d;
+  return u >= 0 && u <= 1 && v >= 0 && v <= 1;
+}
+
+cv.addEventListener('pointerdown', e => {
+  if (!running || paused || !G || G.over) return;
+  if (AC && AC.state === 'suspended') AC.resume();
+  const wasPanel = !!panelTower;
+  closePanel();
+  const p = toWorld(e), t = towerAt(p.x, p.y);
+  try { cv.setPointerCapture(e.pointerId) } catch(_) {}
+  if (t) drag = {from: t, x: p.x, y: p.y, sx: e.clientX, sy: e.clientY, moved: false, wasPanel};
+  else cut = {pts: [p]};
+});
+cv.addEventListener('pointermove', e => {
+  if (!G) return;
+  const p = toWorld(e);
+  if (drag){
+    drag.x = p.x; drag.y = p.y;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 12) drag.moved = true;
+  } else if (cut){
+    const last = cut.pts[cut.pts.length - 1];
+    for (let i = G.links.length - 1; i >= 0; i--){
+      const l = G.links[i];
+      if (l.owner === 1 && segX(last, p, l.from, l.to)){
+        G.links.splice(i, 1);
+        snd(900, 300, .08, 'square', .03); tick(8);
+      }
+    }
+    cut.pts.push(p);
+    if (cut.pts.length > 24) cut.pts.shift();
+  }
+});
+function endPointer(){
+  if (drag && G){
+    const a = drag.from;
+    if (!drag.moved){ openPanel(a) }
+    else if (a.owner === 1){
+      const b = towerAt(drag.x, drag.y, SNAP);
+      if (b && b !== a){
+        if (dist(a, b) <= RANGE[a.lv]){ if (addLink(a, b, 1)){ snd(300, 600, .07, 'sine', .05); tick(10) } }
+        else { snd(200, 120, .12, 'sawtooth', .03) }
+      }
+    }
+  }
+  drag = null; cut = null;
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', () => { drag = null; cut = null });
+
+/* ---------- tower panel ---------- */
+function openPanel(t){
+  panelTower = t;
+  const tp = $('tp');
+  tp.hidden = false;
+  refreshPanel(true);
+  const s = toScreen(t.x, t.y), r = radius(t)*scale;
+  const w = tp.offsetWidth, h = tp.offsetHeight;
+  let x = s.x - w/2, y = s.y - r - 40 - h;
+  if (y < $('hud').getBoundingClientRect().bottom + 6) y = s.y + r + 34;
+  x = Math.max(8, Math.min(cw - w - 8, x));
+  y = Math.max(8, Math.min(ch - h - 8, y));
+  tp.style.left = x + 'px'; tp.style.top = y + 'px';
+}
+function refreshPanel(full){
+  const t = panelTower; if (!t) return;
+  if (full){
+    $('tpName').textContent = TYPES[t.t].name;
+    $('tpName').style.color = COL[t.owner];
+    $('tpDesc').textContent = TYPES[t.t].desc;
+  }
+  $('tpLv').textContent = 'LV ' + t.lv + ' · ' + Math.floor(t.u) + '/' + CAP[t.lv];
+  $('tpOwner').textContent = OWNER_NAME[t.owner];
+  $('tpOwner').style.color = COL[t.owner];
+  const mine = t.owner === 1;
+  const up = $('tpUp'), cutB = $('tpCut');
+  up.hidden = !mine; cutB.hidden = !mine;
+  if (mine){
+    if (t.lv >= 3){ up.textContent = 'רמה מקסימלית'; up.disabled = true }
+    else {
+      up.textContent = 'שדרג לרמה ' + (t.lv + 1) + ' · ' + UPCOST[t.lv] + ' חיילים';
+      up.disabled = t.u < UPCOST[t.lv];
+    }
+    cutB.disabled = !G.links.some(l => l.from === t);
+  }
+}
+function closePanel(){ panelTower = null; $('tp').hidden = true }
+$('tpUp').onclick = () => { if (panelTower && upgrade(panelTower)) refreshPanel(true) };
+$('tpCut').onclick = () => {
+  if (!panelTower) return;
+  G.links = G.links.filter(l => l.from !== panelTower);
+  snd(900, 300, .08, 'square', .03); tick(8); refreshPanel();
+};
+
+/* ================== flow ================== */
+const screens = ['sHome', 'sLevels', 'sHow', 'sPause', 'sEnd'];
+function show(id){ screens.forEach(s => $(s).classList.toggle('on', s === id)) }
+
+function startMatch(def, idx){
+  G = makeMatch(def, idx);
+  running = true; paused = false;
+  closePanel();
+  show(null);
+  $('hud').style.display = 'block';
+  $('hudName').textContent = idx >= 0 ? (idx + 1) + ' · ' + def.n : 'קרב מהיר';
+  const p = $('power'); p.innerHTML = '';
+  [1, 2, 3].forEach(o => { const d = document.createElement('div'); d.style.background = COL[o]; d.style.flexGrow = 0; p.appendChild(d) });
+  layout();
+  if (def.h) showHint(def.h); else hideHint();
+}
+let hintTimer = 0;
+function showHint(txt){
+  $('hintText').textContent = txt;
+  $('hint').classList.remove('off');
+  clearTimeout(hintTimer); hintTimer = setTimeout(hideHint, 9000);
+}
+function hideHint(){ $('hint').classList.add('off') }
+$('hint').onclick = hideHint;
+
+function endMatch(win){
+  G.over = {win}; G.overT = 1.1;
+  drag = cut = null; closePanel();
+  if (win){
+    snd(523, 1046, .35, 'triangle', .07); setTimeout(() => snd(659, 1318, .4, 'triangle', .06), 160);
+    if (G.idx >= 0){
+      const prev = SAVE.done[G.idx];
+      if (prev == null || G.time < prev) SAVE.done[G.idx] = Math.round(G.time);
+    } else SAVE.qwins++;
+    persist();
+  } else snd(300, 90, .6, 'sawtooth', .05);
+}
+function showEnd(){
+  const win = G.over.win;
+  $('endT').textContent = win ? 'ניצחון' : 'הובסת';
+  $('endT').className = 'endT ' + (win ? 'win' : 'lose');
+  let s = 'זמן: <span class="num">' + fmt(G.time) + '</span>';
+  if (win && G.idx >= 0 && SAVE.done[G.idx] != null) s += '<br>שיא: <span class="num">' + fmt(SAVE.done[G.idx]) + '</span>';
+  if (G.idx < 0) s += '<br>ניצחונות בקרב מהיר: <span class="num">' + SAVE.qwins + '</span>';
+  $('endS').innerHTML = s;
+  const hasNext = win && G.idx >= 0 && G.idx < LEVELS.length - 1;
+  $('bNext').hidden = !(hasNext || G.idx < 0);
+  $('bNext').textContent = G.idx < 0 ? 'מפה חדשה' : 'השלב הבא';
+  $('bAgain').textContent = win ? 'שוב' : 'נסה שוב';
+  show('sEnd');
+}
+function quit(){
+  running = false; G = null;
+  $('hud').style.display = 'none'; hideHint(); closePanel();
+  layout();
+  renderLevels(); show(lastMenu);
+}
+let lastMenu = 'sHome';
+
+/* ---------- quick battle map generator ---------- */
+function genMap(){
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+  const types = ['c','c','c','c','g','g','f','f','l','r','r'];
+  const wd = (a, b) => Math.hypot((a[0] - b[0])*7.8, (a[1] - b[1])*13.4);
+  for (let tries = 0; tries < 300; tries++){
+    const pts = [];
+    if (Math.random() < .75) pts.push([50, 50, 0, pick(['n','n','f','l','c']), 14 + Math.floor(Math.random()*12), 1]);
+    pts.push([25 + Math.floor(Math.random()*50), 90 + Math.floor(Math.random()*4), 1, pick(['c','c','g','r']), 14, 1]);
+    const want = pts.length + 4 + Math.floor(Math.random()*3);
+    let guard = 0;
+    while (pts.length < want && guard++ < 500){
+      const p = [8 + Math.floor(Math.random()*84), 54 + Math.floor(Math.random()*36)];
+      const m = [100 - p[0], 100 - p[1]];
+      if (wd(p, m) < 160) continue;
+      if (pts.some(q => wd(p, q) < 160 || wd(m, q) < 160)) continue;
+      pts.push([p[0], p[1], 0, pick(types), 4 + Math.floor(Math.random()*10), 1]);
+    }
+    const all = S(pts);
+    // connectivity at level-1 range
+    const seen = new Set([0]), q = [0];
+    while (q.length){
+      const i = q.pop();
+      all.forEach((b, j) => { if (!seen.has(j) && wd(all[i], b) <= RANGE[1] - 10){ seen.add(j); q.push(j) } });
+    }
+    if (seen.size === all.length) return all;
+  }
+  return LEVELS[0].t;
+}
+
+/* ---------- menus ---------- */
+function renderLevels(){
+  const g = $('grid'); g.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const b = document.createElement('button');
+    const done = SAVE.done[i] != null;
+    const open = i === 0 || SAVE.done[i - 1] != null || done;
+    b.className = 'lvl' + (done ? ' done' : '');
+    b.disabled = !open;
+    b.setAttribute('aria-label', 'שלב ' + (i + 1) + ' ' + L.n + (done ? ', הושלם' : open ? '' : ', נעול'));
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="nm"></span>' + (done ? '<span class="tm">' + fmt(SAVE.done[i]) + '</span>' : '');
+    b.querySelector('.nm').textContent = open ? L.n : 'נעול';
+    b.onclick = () => { tick(); lastMenu = 'sLevels'; startMatch(L, i) };
+    g.appendChild(b);
+  });
+}
+function renderHow(){
+  const list = $('howList'); list.innerHTML = '';
+  const gest = [
+    ['<svg viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-7M19 5v7"/></svg>', 'גרירה = קו', 'גרור ממגדל שלך למגדל אחר. החיילים זורמים בקו כל עוד הוא קיים. לכל מגדל יש מספר קווים לפי הרמה שלו.'],
+    ['<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'הקשה = שדרוג', 'הקש על מגדל שלך ובחר שדרוג. כשהחץ מהבהב מעל מגדל — יש מספיק חיילים. מגדל שנכבש יורד רמה.'],
+    ['<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>', 'החלקה = חיתוך', 'החלק אצבע על קו שלך כדי לחתוך אותו. חיילים שכבר יצאו ממשיכים בדרך.'],
+    ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>', 'טווח', 'לכל קו יש טווח מקסימלי לפי רמת המגדל. בזמן גרירה רואים את הטווח כעיגול מקווקו.'],
+  ];
+  const h1 = document.createElement('h3'); h1.textContent = 'שליטה'; list.appendChild(h1);
+  for (const [svg, b, p] of gest){
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = '<div class="g" aria-hidden="true">' + svg + '</div><div><b></b><p></p></div>';
+    d.querySelector('b').textContent = b; d.querySelector('p').textContent = p;
+    list.appendChild(d);
+  }
+  const h2 = document.createElement('h3'); h2.textContent = 'סוגי מגדלים'; list.appendChild(h2);
+  for (const k of Object.keys(TYPES)){
+    const d = document.createElement('div'); d.className = 'card';
+    const c = document.createElement('canvas'); c.width = 112; c.height = 112; c.setAttribute('aria-hidden', 'true');
+    const x = c.getContext('2d'); x.scale(112/150, 112/150);
+    drawTower(x, {x: 75, y: 75, owner: 1, t: k, u: 0, lv: 1, flash: 0}, 0, {icon: true});
+    const txt = document.createElement('div');
+    txt.innerHTML = '<b></b><p></p>';
+    txt.querySelector('b').textContent = TYPES[k].name; txt.querySelector('p').textContent = TYPES[k].desc;
+    d.append(c, txt); list.appendChild(d);
+  }
+}
+function soundLabel(){
+  $('bSound').textContent = SAVE.sound ? 'צליל: פועל' : 'צליל: כבוי';
+  $('bSound').setAttribute('aria-pressed', SAVE.sound);
+}
+
+$('bCampaign').onclick = () => { tick(); renderLevels(); show('sLevels') };
+$('bQuick').onclick = () => { tick(); lastMenu = 'sHome'; startMatch({n:'קרב מהיר', ai:[1.9,1.2,.18], t: genMap()}, -1) };
+$('bHow').onclick = () => { tick(); renderHow(); show('sHow') };
+$('bSound').onclick = () => { SAVE.sound = !SAVE.sound; persist(); soundLabel(); snd(600, 900, .08) };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tick(); show(b.dataset.go) });
+$('bPause').onclick = () => { if (!running || (G && G.over)) return; paused = true; closePanel(); show('sPause') };
+$('bResume').onclick = () => { paused = false; show(null) };
+$('bRestart').onclick = () => restart();
+$('bQuit').onclick = () => quit();
+$('bAgain').onclick = () => restart();
+$('bEndQuit').onclick = () => quit();
+$('bNext').onclick = () => {
+  if (G.idx < 0) startMatch({n:'קרב מהיר', ai:[1.9,1.2,.18], t: genMap()}, -1);
+  else startMatch(LEVELS[G.idx + 1], G.idx + 1);
+};
+function restart(){
+  if (!G) return;
+  if (G.idx < 0) startMatch(G.def, -1); else startMatch(LEVELS[G.idx], G.idx);
+}
+$('bSpeed').onclick = () => {
+  speed = speed === 1 ? 2 : 1;
+  $('bSpeed').setAttribute('aria-pressed', speed === 2); tick();
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && running && !paused && G && !G.over){ paused = true; closePanel(); show('sPause') }
+});
+addEventListener('resize', () => { layout(); if (panelTower) openPanel(panelTower) });
+
+/* ================== loop ================== */
+let last = performance.now(), hudAcc = 0;
+function frame(ts){
+  let dt = Math.min(.05, (ts - last)/1000); last = ts;
+  now += dt;
+  if (running && G && !paused){
+    if (!G.over){ for (let i = 0; i < speed; i++) update(dt) }
+    else {
+      // let the field settle visually
+      update(dt*.5);
+      G.overT -= dt;
+      if (G.overT <= 0 && G.overT > -1){ G.overT = -5; showEnd() }
+    }
+    hudAcc += dt;
+    if (hudAcc > .15){ hudAcc = 0; updateHUD() }
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+
+soundLabel();
+layout();
+requestAnimationFrame(frame);
+
+const SW_VERSION = 1;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + SW_VERSION).catch(() => {});
+</script>
+</body>
+</html>
