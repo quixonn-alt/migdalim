@@ -20,7 +20,7 @@
   --panel:rgba(8,14,28,.9);
   --line:rgba(0,229,255,.38);
   --p0:#6B7A90; --p1:#00E5FF; --p2:#FF2E88; --p3:#FFB020;
-  --text:#E6F4FF; --muted:#8FA3BF; --on-neon:#03121A;
+  --text:#E6F4FF; --muted:#8FA3BF; --on-neon:#03121A; --on-color:#1A1204; --gold:#F5C542;
   --glow:0 0 14px rgba(0,229,255,.55);
   --safe-t:env(safe-area-inset-top,0px);
   --safe-b:env(safe-area-inset-bottom,0px);
@@ -111,7 +111,7 @@ h2{font-weight:900;font-size:1.8rem;text-shadow:var(--glow)}
 .how .g svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* tower panel */
-#tp{position:fixed;z-index:15;width:230px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px;
+#tp{position:fixed;z-index:15;width:250px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px;
   box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 18px rgba(0,229,255,.15);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #tp[hidden]{display:none}
 #tp .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -129,6 +129,48 @@ h2{font-weight:900;font-size:1.8rem;text-shadow:var(--glow)}
 #hint.off{opacity:0;transform:translateY(16px);pointer-events:none}
 #hint svg{width:22px;height:22px;flex:none;stroke:var(--p1);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
 #hint p{font-size:.95rem;line-height:1.45;font-weight:500}
+
+/* wallet chips */
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:4px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--muted)}
+.chip b{color:var(--gold);font-size:1.05rem}
+.chip:last-child b{color:var(--p1)}
+svg.coin{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lvl .df{font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px}
+.lvl .df.ok{color:var(--on-neon);background:var(--p1)}
+.lvl .df.near{color:var(--on-color);background:var(--p3)}
+.lvl .df.hard{color:#fff;background:#B0215F}
+.earn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font:900 2rem Orbitron,monospace;color:var(--gold)}
+.earn svg.coin{width:30px;height:30px}
+/* shop */
+.shop{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+.shop h3{font-weight:900;font-size:1.1rem;color:var(--muted);margin-top:8px}
+.shop > div{display:flex;flex-direction:column;gap:10px}
+.scard{display:flex;align-items:center;gap:12px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.sic{width:48px;height:48px;flex:none;display:grid;place-items:center}
+.sic canvas{width:48px;height:48px}
+.sic:empty{display:none}
+.stx{flex:1;min-width:0}
+.stx b{display:block;font-weight:900;font-size:1.05rem;color:var(--p1)}
+.stx p{font-size:.85rem;line-height:1.35}
+.meta{display:flex;align-items:center;gap:8px;margin-top:6px}
+.bar{flex:1;height:6px;border-radius:3px;background:#16223A;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--p1);box-shadow:0 0 8px var(--p1)}
+.lvt{font-size:.72rem;color:var(--muted)}
+.sbuy{flex:none;min-width:84px;min-height:48px;border-radius:10px;border:2px solid var(--gold);background:transparent;color:var(--gold);
+  font-weight:900;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px}
+.sbuy svg.coin{width:16px;height:16px}
+.sbuy:active{transform:scale(.95)}
+.sbuy[aria-pressed="true"]{background:var(--p1);border-color:var(--p1);color:var(--on-neon)}
+.sbuy[aria-pressed="false"]{border-color:var(--p1);color:var(--p1)}
+.sbuy:disabled{color:var(--muted);border-color:rgba(143,163,191,.3);background:repeating-linear-gradient(-45deg,rgba(143,163,191,.08) 0 6px,transparent 6px 12px)}
+/* soldier / ship chooser in the tower panel */
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.kinds[hidden]{display:none}
+.kinds .kl{width:100%;font-size:.78rem;font-weight:700;color:var(--muted)}
+.kbtn{flex:1 1 45%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--p1);font-weight:900;font-size:.92rem}
+.kbtn[aria-pressed="true"]{background:var(--p1);color:var(--on-neon)}
 
 @media (prefers-reduced-motion:reduce){
   .logo{animation:none}
@@ -158,6 +200,7 @@ h2{font-weight:900;font-size:1.8rem;text-shadow:var(--glow)}
   <div class="hd"><span id="tpName"></span><span id="tpLv" class="num"></span></div>
   <div id="tpOwner"></div>
   <p id="tpDesc"></p>
+  <div id="tpKinds" class="kinds"></div>
   <div class="acts">
     <button class="btn sm" id="tpCut">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
@@ -177,6 +220,10 @@ h2{font-weight:900;font-size:1.8rem;text-shadow:var(--glow)}
   <div class="tag">TOWER // CONQUEST</div>
   <h1 class="logo">מגדלים</h1>
   <p class="tagline">כבוש. שדרג. שלוט.</p>
+  <div class="chips">
+    <span class="chip"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"/></svg><b class="num" data-coins>0</b><span class="sr">מטבעות</span></span>
+    <span class="chip">דירוג <b class="num" data-rating>0</b></span>
+  </div>
   <button class="btn primary" id="bCampaign">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
     קמפיין
@@ -184,6 +231,10 @@ h2{font-weight:900;font-size:1.8rem;text-shadow:var(--glow)}
   <button class="btn" id="bQuick">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
     קרב מהיר
+  </button>
+  <button class="btn" id="bShop">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-5h14l2 5M3 9h18v11H3zM9 13h6"/></svg>
+    חנות
   </button>
   <button class="btn" id="bHow">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
@@ -200,6 +251,10 @@ h2{font-weight:900;font-size:1.8rem;text-shadow:var(--glow)}
     </button>
     <h2>קמפיין</h2><span class="spacer"></span>
   </div>
+  <div class="chips">
+    <span class="chip"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"/></svg><b class="num" data-coins>0</b><span class="sr">מטבעות</span></span>
+    <span class="chip">הדירוג שלך <b class="num" data-rating>0</b></span>
+  </div>
   <div id="grid"></div>
 </section>
 
@@ -212,6 +267,25 @@ h2{font-weight:900;font-size:1.8rem;text-shadow:var(--glow)}
     <h2>איך משחקים</h2><span class="spacer"></span>
   </div>
   <div class="how" id="howList"></div>
+</section>
+
+<!-- shop -->
+<section class="screen scroll" id="sShop">
+  <div class="topbar">
+    <button class="ibtn" data-go="sHome" aria-label="חזרה">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <h2>חנות</h2><span class="spacer"></span>
+  </div>
+  <div class="chips">
+    <span class="chip"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"/></svg><b class="num" data-coins>0</b><span class="sr">מטבעות</span></span>
+    <span class="chip">דירוג <b class="num" data-rating>0</b></span>
+  </div>
+  <div class="shop">
+    <h3>שדרוגי צבא</h3><div id="shopUp"></div>
+    <h3>חיילים</h3><div id="shopSoldiers"></div>
+    <h3>חלליות</h3><div id="shopShips"></div>
+  </div>
 </section>
 
 <!-- pause -->
@@ -228,6 +302,7 @@ h2{font-weight:900;font-size:1.8rem;text-shadow:var(--glow)}
   <div class="endS" id="endS"></div>
   <button class="btn primary" id="bNext">השלב הבא</button>
   <button class="btn" id="bAgain">שוב</button>
+  <button class="btn" id="bEndShop">חנות</button>
   <button class="btn" id="bEndQuit">יציאה</button>
 </section>
 
@@ -239,81 +314,136 @@ const COL = {0:'#6B7A90', 1:'#00E5FF', 2:'#FF2E88', 3:'#FFB020'};
 const RGB = {0:'107,122,144', 1:'0,229,255', 2:'255,46,136', 3:'255,176,32'};
 const OWNER_NAME = {0:'ניטרלי', 1:'שלך', 2:'אויב ורוד', 3:'אויב כתום'};
 const TYPES = {
-  c:{name:'ליבה',   gen:1,   desc:'מגדל בסיסי. מייצר חיילים בקצב רגיל.'},
-  g:{name:'כור',    gen:2,   desc:'מייצר חיילים פי 2 מהר. מטרה ראשונה כמעט תמיד.'},
-  f:{name:'מבצר',   gen:.6,  desc:'כל חייל שתוקף אותו עושה רק חצי נזק. מייצר לאט.'},
-  l:{name:'לייזר',  gen:.7,  desc:'יורה על חיילי אויב שעוברים בטווח שלו. גם כשהוא ניטרלי — על כולם.'},
-  r:{name:'ממסר',   gen:.8,  desc:'חיילים שיוצאים ממנו טסים פי 2 מהר, והוא מחזיק קו אחד נוסף.'},
-  n:{name:'נקסוס',  gen:0,   desc:'לא מייצר בעצמו, אבל כל המגדלים שלך מייצרים מהר יותר ב-50% כל עוד הוא שלך.'},
+  c:{name:'ליבה',   desc:'מגדל בסיסי. גדל רק כשחיילים שלך נשלחים אליו.'},
+  g:{name:'כור',    desc:'המגדל היחיד שגדל לבד, בלי שצריך לשלוח אליו.'},
+  f:{name:'מבצר',   desc:'כל פגיעה בו עושה רק חצי נזק. קשה לכבוש, קל להחזיק.'},
+  l:{name:'לייזר',  desc:'יורה על חיילים וחלליות של אויב בטווח שלו — וכשהוא ניטרלי, על כולם. את הרפאים הוא לא רואה.'},
+  r:{name:'ממסר',   desc:'חיילים שיוצאים ממנו טסים פי 2 מהר, והוא מחזיק קו אחד נוסף.'},
+  n:{name:'נקסוס',  desc:'כל עוד הוא שלך, כל המגדלים שלך שולחים מהר יותר ב-25%.'},
+  s:{name:'משגר',   desc:'משגר חלליות במקום חיילים: לאט, אבל כל חללית מכה חזק.'},
 };
+// soldier types (per tower; the player picks in the tower panel)
+const SOLDIERS = {
+  inf:  {name:'רגלי',  desc:'חייל בסיסי ומאוזן.',                                   spd:1,   dmg:1,  hp:1},
+  run:  {name:'רץ',    desc:'מהיר פי 1.7, אבל מכה חלש יותר.',                       spd:1.7, dmg:.7, hp:1, cost:150},
+  tank: {name:'שריון', desc:'איטי ומכה פי 2. לייזר צריך לפגוע בו פעמיים.',           spd:.6,  dmg:2,  hp:2, cost:300},
+  ghost:{name:'רפאים', desc:'לייזרים לא רואים אותו.',                                 spd:1,   dmg:.9, hp:1, cost:500, ghost:true},
+};
+// spaceship types (per launcher tower)
+const SHIPS = {
+  scout:  {name:'סיור',   desc:'חללית מהירה. מכה 4.',                                  spd:2,   dmg:4,  hp:1},
+  bomber: {name:'מפציץ',  desc:'איטי וכבד. מכה 12. לייזר צריך 3 פגיעות.',             spd:.8,  dmg:12, hp:3, cost:200},
+  carrier:{name:'נושאת',  desc:'למגדל שלך מביאה 10 חיילים, למגדל אויב מכה 5.',        spd:1.1, dmg:5,  hp:2, cost:400, heal:10},
+  emp:    {name:'EMP',    desc:'משתקת את מגדל המטרה ל-5 שניות (לא שולח, לא יורה) ומכה 2.', spd:1.5, dmg:2, hp:1, cost:600, stun:5},
+};
+// shop upgrades; every level adds RATING_PER_UP to the rating
+const UPGRADES = [
+  {k:'dmg',   name:'כוח חיילים',    desc:'כל חייל מכה חזק יותר ב-8%'},
+  {k:'spd',   name:'מהירות חיילים', desc:'החיילים זזים מהר יותר ב-5%'},
+  {k:'rate',  name:'קצב שליחה',     desc:'כל קו שולח יותר חיילים ב-5%'},
+  {k:'armor', name:'חומות',         desc:'המגדלים שלך סופגים פחות נזק ב-4%'},
+  {k:'sdmg',  name:'כוח חלליות',    desc:'חלליות מכות חזק יותר ב-10%'},
+  {k:'srate', name:'קצב שיגור',     desc:'משגרים חלליות מהר יותר ב-6%'},
+];
+const UP_MAX = 20, RATING_BASE = 10, RATING_PER_UP = 2, RATING_PER_UNLOCK = 5;
+const upCost = lv => 20 + 12*lv;
+const statsFrom = (up, unl) => ({
+  dmg: 1 + .08*up.dmg, spd: 1 + .05*up.spd, rate: 1 + .05*up.rate, armor: 1 + .04*up.armor,
+  sdmg: 1 + .1*up.sdmg, srate: 1 + .06*up.srate,
+  soldiers: Object.keys(SOLDIERS).filter(k => !SOLDIERS[k].cost || unl[k]),
+  ships: Object.keys(SHIPS).filter(k => !SHIPS[k].cost || unl[k]),
+});
+// an enemy army whose rating equals the difficulty
+const ENEMY_UNLOCKS = [[30,'run'],[45,'bomber'],[70,'tank'],[95,'carrier'],[120,'ghost'],[150,'emp']];
+function enemyStats(diff){
+  const unl = {}; let n = 0;
+  for (const [d, k] of ENEMY_UNLOCKS) if (diff >= d){ unl[k] = 1; n++ }
+  const per = Math.max(0, (diff - RATING_BASE - n*RATING_PER_UNLOCK) / (UPGRADES.length*RATING_PER_UP));
+  const up = {}; UPGRADES.forEach(u => up[u.k] = per);
+  return statsFrom(up, unl);
+}
+const diffOf = i => 10 + 8*i;      // campaign difficulty rises every level
+
 const RANGE = 650;                 // max line length (all levels)
-const CAP = 30;                    // max soldiers in a tower
-const SEND = [0, .6, .5, .42];     // seconds between soldiers per line, by tower level
+const CAP = 50;                    // full tower: shows MAX
+const SEND = [0, 1, .8, .6];       // seconds between soldiers per line, by tower level
+const LAUNCH = [0, 6, 5, 4];       // seconds between spaceships per line, by launcher level
 const LASER_INT = [0, .8, .6, .45];
 const LASER_R = [0, 190, 230, 270];
-const BASE_GEN = .9, SPEED = 150, HIT = 95, SNAP = 120;
+const REACTOR_GEN = .8, SPEED = 150, HIT = 95, SNAP = 120;
 const SQ = .6;                     // vertical squash of the tower footprint (3D tilt)
-// Tower level comes from its soldier count: up to 10 = 1 line, up to 20 = 2 lines, up to 30 = 3 lines.
+// Tower level comes from its soldier count: up to 10 = 1 line, up to 20 = 2 lines, above 20 = 3 lines.
 const lvOf = u => u > 20 ? 3 : u > 10 ? 2 : 1;
 const towerH = t => (t.t === 'f' ? 30 : 18) + t.lv*37 + 14;
-const AI_BONUS = {n:22, g:14, r:6, l:4, f:-4, c:0};
+const AI_BONUS = {n:22, g:16, s:12, r:6, l:4, f:-4, c:0};
 
 /* ================== levels ================== */
-// [x,y,owner,type,units,level] in 0..100 grid. S() mirrors the map point-symmetrically (owner 1 -> 2).
+// [x,y,owner,type,units] in 0..100 grid. S() mirrors the map point-symmetrically (owner 1 -> 2).
 function S(list){
   const out = [];
   for (const e of list){
     out.push(e);
-    if (!(e[0] === 50 && e[1] === 50)) out.push([100 - e[0], 100 - e[1], e[2] === 1 ? 2 : e[2], e[3], e[4], e[5]]);
+    if (!(e[0] === 50 && e[1] === 50)) out.push([100 - e[0], 100 - e[1], e[2] === 1 ? 2 : e[2], e[3], e[4]]);
   }
   return out;
 }
 const LEVELS = [
-  {n:'מגע ראשון', ai:[3,1.6,.05], h:'גרור מהמגדל הכחול שלך למגדל אחר כדי לשלוח אליו חיילים. כבוש את כל המגדלים.',
-   t:S([[50,92,1,'c',12,1],[25,70,0,'c',6,1],[75,70,0,'c',6,1],[50,50,0,'c',10,1]])},
-  {n:'שלבים', ai:[2.7,1.5,.08], h:'מגדל עולה שלב לפי כמות החיילים: עד 10 — קו אחד, עד 20 — שני קווים, עד 30 — שלושה. לפעמים כדאי לחכות ולצבור.',
-   t:S([[50,90,1,'c',18,1],[18,74,0,'c',4,1],[82,74,0,'c',4,1],[50,68,0,'c',6,1],[50,50,0,'c',15,1]])},
-  {n:'כור', ai:[2.5,1.4,.1], h:'כור (העיגול) מייצר פי 2 מהר. טיפ: החלק אצבע על קו שלך כדי לחתוך אותו.',
-   t:S([[30,90,1,'c',12,1],[72,86,0,'g',10,1],[18,68,0,'c',5,1],[56,66,0,'g',14,1],[50,50,0,'c',12,1]])},
-  {n:'מבצר', ai:[2.4,1.4,.12], h:'מבצר (המתומן): כל תוקף עושה רק חצי נזק. קשה לכבוש, קל להחזיק.',
-   t:S([[50,90,1,'c',14,1],[50,70,0,'f',10,1],[18,76,0,'c',5,1],[82,76,0,'c',5,1],[22,54,0,'c',6,1],[50,50,0,'f',16,1]])},
-  {n:'לייזר', ai:[2.3,1.4,.12], h:'לייזר (המשולש) יורה על חיילים שעוברים בטווח המקווקו שלו — גם כשהוא ניטרלי.',
-   t:S([[50,92,1,'c',14,1],[50,72,0,'l',8,1],[16,72,0,'c',6,1],[84,72,0,'c',6,1],[24,52,0,'c',6,1],[50,50,0,'c',14,1]])},
-  {n:'ממסר', ai:[2.2,1.3,.14], h:'ממסר (המעוין): חיילים שיוצאים ממנו טסים פי 2 מהר, והוא מחזיק קו נוסף.',
-   t:S([[50,90,1,'r',10,1],[22,76,0,'c',6,1],[78,76,0,'c',6,1],[50,68,0,'g',12,1],[15,54,0,'c',6,1],[50,50,0,'f',18,1]])},
-  {n:'נקסוס', ai:[2.1,1.3,.15], h:'נקסוס (הכוכב) לא מייצר בעצמו — אבל כל המגדלים שלך מייצרים מהר יותר ב-50% כל עוד הוא שלך.',
-   t:S([[50,92,1,'c',14,1],[25,76,0,'c',6,1],[75,76,0,'c',6,1],[20,56,0,'c',6,1],[80,56,0,'g',8,1],[50,50,0,'n',25,1]])},
-  {n:'משולש', ai:[2.2,1.3,.15], h:'שני אויבים — והם נלחמים גם אחד בשני. תן להם להחליש זה את זה.',
-   t:[[50,92,1,'c',15,1],[12,10,2,'c',15,1],[88,10,3,'c',15,1],[28,74,0,'c',6,1],[72,74,0,'c',6,1],[50,50,0,'n',20,1],
-      [18,46,0,'g',8,1],[82,46,0,'g',8,1],[50,24,0,'f',12,1],[30,26,0,'c',6,1],[70,26,0,'c',6,1]]},
-  {n:'מבוך לייזרים', ai:[2,1.25,.16], h:'הלייזרים שולטים במרכז. חפש מסלול שעוקף את הטווח שלהם.',
-   t:S([[50,92,1,'c',16,1],[22,70,0,'l',10,1],[78,70,0,'l',10,1],[50,78,0,'c',5,1],[12,60,0,'g',10,1],[88,60,0,'c',6,1],[50,50,0,'l',15,2]])},
-  {n:'חומות', ai:[1.9,1.25,.18], h:'האויב מתבצר. שדרג את הכור כדי לבנות כוח לפני שאתה פורץ.',
-   t:S([[50,92,1,'g',12,1],[20,76,0,'f',14,1],[80,76,0,'f',14,1],[50,74,0,'c',4,1],[28,58,0,'r',8,1],[72,60,0,'c',6,1],[50,50,0,'n',30,1]])},
-  {n:'נחיתות', adv:true, ai:[1.8,1.2,.18], h:'האויב התחיל עם יתרון. תפוס מהר מגדלים ניטרליים — כל קו נוסף מוסיף לחץ.',
-   t:[[50,92,1,'c',20,2],[50,8,2,'g',20,2],[25,12,2,'c',10,1],[75,12,2,'c',10,1],[25,74,0,'c',6,1],[75,74,0,'c',6,1],
-      [15,50,0,'g',10,1],[85,50,0,'f',12,1],[50,52,0,'n',22,1],[30,32,0,'c',8,1],[70,32,0,'l',8,1]]},
-  {n:'מלחמת שלושה', ai:[1.8,1.2,.2], h:'שלושה צבאות, נקסוס אחד. מי שמחזיק את המרכז — מנצח.',
-   t:[[15,90,1,'c',14,1],[85,90,3,'c',14,1],[50,8,2,'c',14,1],[50,50,0,'n',30,2],[50,82,0,'l',10,1],[30,66,0,'c',6,1],
-      [70,66,0,'c',6,1],[25,36,0,'g',8,1],[75,36,0,'g',8,1],[50,26,0,'f',10,1],[12,62,0,'r',6,1],[88,62,0,'r',6,1]]},
-  {n:'רשת', ai:[1.6,1.15,.22], h:'הרבה מגדלים, מעט זמן. פזר קווים — אל תשים הכל על מטרה אחת.',
-   t:S([[50,93,1,'c',15,1],[20,86,0,'c',5,1],[80,86,0,'c',5,1],[35,74,0,'g',8,1],[65,74,0,'r',8,1],[12,64,0,'c',5,1],
-        [88,64,0,'l',8,1],[50,62,0,'f',12,1],[28,56,0,'c',6,1],[72,56,0,'c',6,1],[50,50,0,'n',20,1]])},
-  {n:'מצודה', adv:true, ai:[1.5,1.1,.22], h:'מבצר מלא של 30 חיילים — וכל אחד שווה שניים. קודם תחנוק אותו: כבוש את כל מה שמסביב.',
-   t:[[50,92,1,'c',16,1],[20,86,1,'g',6,1],[50,10,2,'f',30,3],[22,20,2,'l',10,1],[78,20,2,'g',10,1],[30,70,0,'c',6,1],
-      [70,70,0,'c',6,1],[50,60,0,'r',8,1],[15,48,0,'g',10,1],[85,48,0,'c',8,1],[50,40,0,'n',20,1],[32,32,0,'c',8,1],[68,32,0,'f',10,1]]},
-  {n:'הכתר', ai:[1.3,1.05,.25], h:'הקרב האחרון. שני אויבים, הרבה לייזרים, נקסוס ברמה 2 באמצע.',
-   t:[[50,93,1,'c',18,1],[10,8,2,'g',18,1],[90,8,3,'g',18,1],[30,82,0,'c',6,1],[70,82,0,'l',10,1],[15,66,0,'g',8,1],
-      [85,66,0,'r',8,1],[50,68,0,'f',14,1],[32,52,0,'c',8,1],[68,52,0,'c',8,1],[50,40,0,'n',30,2],[15,34,0,'l',10,1],
-      [85,34,0,'l',10,1],[30,20,0,'f',12,1],[70,20,0,'f',12,1],[50,14,0,'c',8,1]]},
+  {n:'מגע ראשון', h:'מגדלים לא גדלים לבד. גרור מהמגדל הכחול למגדל ניטרלי כדי לכבוש אותו — ואז שלח חיילים בין המגדלים שלך כדי לגדל אותם.',
+   t:S([[50,92,1,'c'],[25,70,0,'c',4],[75,70,0,'c',4],[50,50,0,'c',8]])},
+  {n:'שלבים', h:'עד 10 חיילים — שלב 1: קו אחד, חייל כל שנייה. עד 20 — שלב 2: שני קווים. מעל 20 — שלב 3: שלושה קווים, וכל חייל מכה פי 3. הפנסים מראים כמה כיוונים פנויים.',
+   t:S([[50,90,1,'c'],[18,74,0,'c',3],[82,74,0,'c',3],[50,68,0,'c',6],[50,50,0,'c',12]])},
+  {n:'כור', h:'כור (העיגול) הוא המגדל היחיד שגדל לבד. טיפ: החלק אצבע על קו שלך כדי לחתוך אותו.',
+   t:S([[30,90,1,'c'],[72,86,0,'g',6],[18,68,0,'c',4],[56,66,0,'g',10],[50,50,0,'c',10]])},
+  {n:'מבצר', h:'מבצר (המתומן): כל פגיעה בו עושה רק חצי נזק.',
+   t:S([[50,90,1,'c'],[50,70,0,'f',8],[18,76,0,'c',4],[82,76,0,'c',4],[22,54,0,'c',5],[50,50,0,'f',14]])},
+  {n:'לייזר', h:'לייזר (המשולש) יורה על כל מה שעובר בטווח המקווקו שלו — גם כשהוא ניטרלי.',
+   t:S([[50,92,1,'c'],[50,72,0,'l',6],[16,72,0,'c',4],[84,72,0,'c',4],[24,52,0,'c',5],[50,50,0,'c',12]])},
+  {n:'ממסר', h:'ממסר (המעוין): חיילים שיוצאים ממנו טסים פי 2 מהר, והוא מחזיק קו נוסף.',
+   t:S([[50,90,1,'r'],[22,76,0,'c',4],[78,76,0,'c',4],[50,68,0,'g',8],[15,54,0,'c',5],[50,50,0,'f',14]])},
+  {n:'משגר', h:'משגר (הפגודה עם החללית) שולח חלליות במקום חיילים. כבוש אותו, והקש עליו כדי לבחור סוג חללית.',
+   t:S([[50,92,1,'c'],[25,76,0,'s',6],[75,76,0,'c',4],[18,56,0,'c',5],[78,56,0,'c',5],[50,50,0,'f',18]])},
+  {n:'נקסוס', h:'נקסוס (הכוכב): כל עוד הוא שלך, כל המגדלים שלך שולחים מהר יותר ב-25%.',
+   t:S([[50,92,1,'c'],[25,76,0,'c',4],[75,76,0,'c',4],[20,56,0,'s',5],[80,56,0,'g',6],[50,50,0,'n',20]])},
+  {n:'משולש', h:'שני אויבים — והם נלחמים גם אחד בשני. תן להם להחליש זה את זה.',
+   t:[[50,92,1,'c'],[12,10,2,'c'],[88,10,3,'c'],[28,74,0,'c',5],[72,74,0,'c',5],[50,50,0,'n',20],
+      [18,46,0,'g',8],[82,46,0,'g',8],[50,24,0,'f',12],[30,26,0,'s',6],[70,26,0,'c',6]]},
+  {n:'מבוך לייזרים', h:'הלייזרים שולטים במרכז. חפש מסלול שעוקף את הטווח שלהם — או השתמש ברפאים.',
+   t:S([[50,92,1,'c'],[22,70,0,'l',10],[78,70,0,'l',10],[50,78,0,'c',5],[12,60,0,'g',10],[88,60,0,'s',6],[50,50,0,'l',15]])},
+  {n:'חומות', h:'האויב מתבצר. גדל כמה מגדלים לשלב 3 לפני שאתה פורץ.',
+   t:S([[50,92,1,'g'],[20,76,0,'f',14],[80,76,0,'f',14],[50,74,0,'c',4],[28,58,0,'r',8],[72,60,0,'s',6],[50,50,0,'n',30]])},
+  {n:'נחיתות', adv:true, h:'האויב התחיל עם יתרון. תפוס מהר מגדלים ניטרליים — כל קו נוסף מוסיף לחץ.',
+   t:[[50,92,1,'c'],[50,8,2,'g',20],[25,12,2,'c',10],[75,12,2,'c',10],[25,74,0,'c',6],[75,74,0,'c',6],
+      [15,50,0,'g',10],[85,50,0,'f',12],[50,52,0,'n',22],[30,32,0,'c',8],[70,32,0,'l',8]]},
+  {n:'מלחמת שלושה', h:'שלושה צבאות, נקסוס אחד. מי שמחזיק את המרכז — מנצח.',
+   t:[[15,90,1,'c'],[85,90,3,'c'],[50,8,2,'c'],[50,50,0,'n',30],[50,82,0,'l',10],[30,66,0,'c',6],
+      [70,66,0,'c',6],[25,36,0,'g',8],[75,36,0,'g',8],[50,26,0,'f',10],[12,62,0,'s',6],[88,62,0,'r',6]]},
+  {n:'רשת', h:'הרבה מגדלים, מעט זמן. פזר קווים — אל תשים הכל על מטרה אחת.',
+   t:S([[50,93,1,'c'],[20,86,0,'c',5],[80,86,0,'c',5],[35,74,0,'g',8],[65,74,0,'r',8],[12,64,0,'s',5],
+        [88,64,0,'l',8],[50,62,0,'f',12],[28,56,0,'c',6],[72,56,0,'c',6],[50,50,0,'n',20]])},
+  {n:'מצודה', adv:true, h:'מבצר מלא של 50 — וכל פגיעה בו חצי. קודם תחנוק אותו: כבוש את כל מה שמסביב.',
+   t:[[50,92,1,'c'],[20,86,1,'g'],[50,10,2,'f',50],[22,20,2,'l',10],[78,20,2,'g',10],[30,70,0,'c',6],
+      [70,70,0,'s',6],[50,60,0,'r',8],[15,48,0,'g',10],[85,48,0,'c',8],[50,40,0,'n',20],[32,32,0,'c',8],[68,32,0,'f',10]]},
+  {n:'הכתר', h:'שני אויבים, הרבה לייזרים, נקסוס באמצע.',
+   t:[[50,93,1,'c'],[10,8,2,'g'],[90,8,3,'g'],[30,82,0,'c',6],[70,82,0,'l',10],[15,66,0,'g',8],
+      [85,66,0,'r',8],[50,68,0,'f',14],[32,52,0,'s',8],[68,52,0,'s',8],[50,40,0,'n',30],[15,34,0,'l',10],
+      [85,34,0,'l',10],[30,20,0,'f',12],[70,20,0,'f',12],[50,14,0,'c',8]]},
 ];
+// sectors 17-30: generated maps with a fixed seed, so each sector is always the same map
+for (let i = LEVELS.length; i < 30; i++) LEVELS.push({n:'גזרה ' + (i + 1), seed: 1000 + i*7});
 
-/* ================== storage ================== */
+/* ================== storage + economy ================== */
 const SK = 'migdalim-v1';
 let SAVE;
 try { SAVE = JSON.parse(localStorage.getItem(SK)) } catch(e) {}
-SAVE = Object.assign({done:{}, sound:true, qwins:0}, SAVE || {});
+SAVE = Object.assign({done:{}, sound:true, qwins:0, coins:0, up:{}, unl:{}, eq:{soldier:'inf', ship:'scout'}}, SAVE || {});
+UPGRADES.forEach(u => { SAVE.up[u.k] = SAVE.up[u.k] || 0 });
+SAVE.eq = Object.assign({soldier:'inf', ship:'scout'}, SAVE.eq);
 const persist = () => { try { localStorage.setItem(SK, JSON.stringify(SAVE)) } catch(e) {} };
+const unlockCount = () => Object.keys(SAVE.unl).filter(k => SAVE.unl[k]).length;
+const rating = () => RATING_BASE + UPGRADES.reduce((s, u) => s + SAVE.up[u.k]*RATING_PER_UP, 0) + unlockCount()*RATING_PER_UNLOCK;
+const playerStats = () => statsFrom(SAVE.up, SAVE.unl);
+// coins for a win: first clear pays full, replays 30%
+const rewardFor = (diff, first) => Math.round((40 + diff*4) * (first ? 1 : .3));
 
 /* ================== audio / haptics ================== */
 let AC = null;
@@ -434,44 +564,68 @@ const radius = t => t.t === 'n' ? 54 : 46;
 const maxLinks = t => t.lv + (t.t === 'r' ? 1 : 0);
 
 // every faction's starting tower holds 5 (levels marked adv keep the enemy's head start)
-const startU = (owner, u, def) => owner === 1 || (owner > 0 && !def.adv) ? 5 : Math.min(u, CAP);
-function makeMatch(def, idx){
+const startU = (owner, u, def) => owner === 1 || (owner > 0 && !def.adv) || u == null ? 5 : Math.min(u, CAP);
+// which soldier / spaceship type a tower sends
+function pickKind(o, launcher){
+  const st = G.stats[o], list = launcher ? st.ships : st.soldiers;
+  if (o === 1){ const k = launcher ? SAVE.eq.ship : SAVE.eq.soldier; return list.includes(k) ? k : list[0] }
+  return list[Math.min(list.length - 1, Math.floor(Math.random()*list.length*1.3))];   // enemies favour their newest
+}
+function makeMatch(def, idx, diff){
   let id = 0;
-  const towers = def.t.map(([x, y, owner, t, u, lv]) => ({
-    id: id++, x: 60 + x*7.8, y: 80 + y*13.4, owner, t, u: startU(owner, u, def), lv: lvOf(startU(owner, u, def)),
-    laserT: Math.random(), flash: 0,
-  }));
-  return {
-    idx, def, towers, links: [], units: [], fx: [], beams: [], parts: [],
+  G = {
+    idx, def, diff, towers: [], links: [], units: [], fx: [], beams: [], parts: [],
+    stats: {1: playerStats(), 2: enemyStats(diff), 3: enemyStats(diff)},
+    nex: {1:0, 2:0, 3:0},
     time: 0, over: null, overT: 0,
-    ai: {int: def.ai[0], bold: def.ai[1], up: def.ai[2], hate: 6},
+    ai: {int: Math.max(.9, 2.6 - diff/110), hate: 6},
     aiT: {2: 1.2, 3: 1.6},
   };
+  G.towers = def.t.map(([x, y, owner, t, u]) => {
+    const u0 = startU(owner, u, def);
+    const tw = {id: id++, x: 60 + x*7.8, y: 80 + y*13.4, owner, t, u: u0, lv: lvOf(u0), laserT: Math.random(), flash: 0, stun: 0};
+    tw.kind = owner ? pickKind(owner, t === 's') : null;
+    return tw;
+  });
+  return G;
 }
 
 /* ---------- links ---------- */
 function addLink(a, b, owner){
   if (G.links.some(l => l.from === a && l.to === b)) return false;
-  const rev = G.links.find(l => l.from === b && l.to === a && l.owner === owner);
-  if (rev) removeLink(rev);
   const mine = G.links.filter(l => l.from === a);
   if (mine.length >= maxLinks(a)) removeLink(mine[0]);
-  G.links.push({from: a, to: b, owner, acc: SEND[a.lv] * .7, born: G.time});
+  G.links.push({from: a, to: b, owner, acc: sendInterval(a) * .7, born: G.time});
   return true;
 }
 function removeLink(l){ const i = G.links.indexOf(l); if (i >= 0) G.links.splice(i, 1) }
+function sendInterval(a){
+  const st = G.stats[a.owner];
+  if (a.t === 's') return LAUNCH[a.lv] / st.srate;
+  return SEND[a.lv] / (st.rate * (1 + .25*G.nex[a.owner]));
+}
 
 function spawn(l){
-  const a = l.from, b = l.to;
+  const a = l.from, b = l.to, st = G.stats[l.owner];
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
   const ra = radius(a)*.7, rb = radius(b)*.7;
-  G.units.push({x: a.x + dx/len*ra, y: a.y + dy/len*ra, vx: dx/len, vy: dy/len,
-    rem: len - ra - rb, sp: SPEED * (a.t === 'r' ? 2 : 1), owner: l.owner, to: b, pw: a.lv, dead: false});
+  const u = {x: a.x + dx/len*ra, y: a.y + dy/len*ra, vx: dx/len, vy: dy/len, rem: len - ra - rb, owner: l.owner, to: b, dead: false};
+  if (a.t === 's'){
+    const k = SHIPS[a.kind] ? a.kind : 'scout', S_ = SHIPS[k];
+    Object.assign(u, {ship: k, sp: SPEED*S_.spd, dmg: S_.dmg*st.sdmg, hp: S_.hp, heal: S_.heal || 2, stun: S_.stun || 0});
+    if (l.owner === 1) snd(180, 520, .25, 'sawtooth', .025);
+  } else {
+    const k = SOLDIERS[a.kind] ? a.kind : 'inf', s = SOLDIERS[k];
+    // a soldier is worth its tower's level: it hits that hard, and reinforces by that much
+    Object.assign(u, {kind: k, sp: SPEED*s.spd*st.spd*(a.t === 'r' ? 2 : 1), dmg: s.dmg*st.dmg*a.lv, hp: s.hp, heal: a.lv, ghost: !!s.ghost});
+  }
+  G.units.push(u);
 }
 
 function capture(t, owner){
   const prev = t.owner;
-  t.owner = owner; t.u = 1; t.lv = 1;
+  t.owner = owner; t.u = 1; t.lv = 1; t.stun = 0;
+  t.kind = pickKind(owner, t.t === 's');
   for (let i = G.links.length - 1; i >= 0; i--) if (G.links[i].from === t) G.links.splice(i, 1);
   t.flash = 1;
   G.fx.push({x: t.x, y: t.y, r: radius(t), life: 1, col: COL[owner], grow: 160});
@@ -489,19 +643,15 @@ function update(dt){
   G.time += dt;
   const T = G.towers;
 
-  // nexus bonus
-  const nex = {1:0, 2:0, 3:0};
-  for (const t of T) if (t.t === 'n' && t.owner > 0) nex[t.owner]++;
+  G.nex = {1:0, 2:0, 3:0};
+  for (const t of T) if (t.t === 'n' && t.owner > 0) G.nex[t.owner]++;
 
-  // generation
+  // towers don't grow on their own — only the reactor does
   for (const t of T){
     t.flash = Math.max(0, t.flash - dt*2);
     t.grow = Math.max(0, (t.grow || 0) - dt*2.5);
-    if (t.owner !== 0){
-      const rate = BASE_GEN * TYPES[t.t].gen * (1 + .5*nex[t.owner]);
-      if (t.u < CAP) t.u = Math.min(CAP, t.u + rate*dt);
-      else if (t.u > CAP) t.u = Math.max(CAP, t.u - 1.5*dt);
-    }
+    t.stun = Math.max(0, t.stun - dt);
+    if (t.owner && t.t === 'g' && t.u < CAP) t.u = Math.min(CAP, t.u + REACTOR_GEN*dt);
     const lv = lvOf(Math.floor(t.u));
     if (lv !== t.lv){
       if (lv > t.lv){
@@ -513,17 +663,15 @@ function update(dt){
     }
   }
 
-  // sending: only the first <level> lines of each tower are active
+  // sending is free: the source tower keeps its soldiers. Only the first <level> lines are active.
   const used = new Map();
   for (const l of G.links){
     const n = (used.get(l.from) || 0) + 1; used.set(l.from, n);
     l.active = n <= maxLinks(l.from);
-    if (!l.active){ l.acc = 0; continue }
+    if (!l.active || l.from.stun > 0){ l.acc = 0; continue }
     l.acc += dt;
-    const iv = SEND[l.from.lv];
-    while (l.acc >= iv){
-      spawn(l); l.acc -= iv;          // sending is free: the source tower keeps its soldiers
-    }
+    const iv = sendInterval(l.from);
+    while (l.acc >= iv){ spawn(l); l.acc -= iv }
   }
 
   // movement + arrival
@@ -534,10 +682,13 @@ function update(dt){
     if (u.rem <= 0){
       u.dead = true;
       const t = u.to;
-      if (t.owner === u.owner) t.u += 1;
+      if (t.owner === u.owner) t.u = Math.min(CAP, t.u + u.heal);
       else {
-        t.u -= u.pw * (t.t === 'f' ? .5 : 1);   // a soldier hits as hard as its tower's level
-        t.flash = Math.max(t.flash, .35);
+        const armor = t.owner > 0 ? G.stats[t.owner].armor : 1;
+        t.u -= u.dmg * (t.t === 'f' ? .5 : 1) / armor;
+        if (u.stun) t.stun = u.stun;
+        t.flash = Math.max(t.flash, u.ship ? .8 : .35);
+        if (u.ship) G.fx.push({x: t.x, y: t.y, r: radius(t)*.6, life: 1, col: COL[u.owner], grow: 80});
         if (t.u < 0) capture(t, u.owner);
       }
     }
@@ -546,20 +697,20 @@ function update(dt){
   // soldiers of different factions pass through each other: battles happen at the towers
   const U = G.units;
 
-  // lasers
+  // lasers (a stunned laser doesn't fire; ghosts are invisible to it)
   for (const t of T){
-    if (t.t !== 'l') continue;
+    if (t.t !== 'l' || t.stun > 0) continue;
     t.laserT -= dt;
     if (t.laserT > 0) continue;
     const R = LASER_R[t.lv]; let best = null, bd = R*R;
     for (const u of U){
-      if (u.dead || u.owner === t.owner) continue;
+      if (u.dead || u.owner === t.owner || u.ghost) continue;
       const dx = u.x - t.x, dy = u.y - t.y, d = dx*dx + dy*dy;
       if (d < bd){ bd = d; best = u }
     }
     if (best){
-      best.dead = true;
-      G.beams.push({x1: t.x, y1: t.y - towerH(t), x2: best.x, y2: best.y, life: .18, col: COL[t.owner]});
+      if (--best.hp <= 0) best.dead = true;
+      G.beams.push({x1: t.x, y1: t.y - towerH(t), x2: best.x, y2: best.y - (best.ship ? 60 : 0), life: .18, col: COL[t.owner]});
       t.laserT = LASER_INT[t.lv];
     } else t.laserT = .1;
   }
@@ -598,30 +749,30 @@ function aiThink(f){
   const inc = new Map();
   for (const u of G.units){
     let m = inc.get(u.to); if (!m){ m = {}; inc.set(u.to, m) }
-    m[u.owner] = (m[u.owner] || 0) + 1;
+    m[u.owner] = (m[u.owner] || 0) + u.dmg;
   }
   const threat = b => {
     const m = inc.get(b) || {}; let e = 0;
     for (const k in m) if (+k !== b.owner) e += m[k];
     return e - (m[b.owner] || 0);
   };
-  const defense = b => b.u * (b.t === 'f' ? 2 : 1) + (b.owner > 0 ? 4 : 0) + (b.t === 'l' ? 6 : 0);
+  const defense = b => b.u * (b.t === 'f' ? 2 : 1) * (b.owner > 0 ? G.stats[b.owner].armor : 1) + (b.t === 'l' ? 6 : 0);
 
   // one focus target per think: the tower most of our firepower can reach, relative to its defense
   let focus = null, fs = -1e9;
   for (const b of G.towers){
     if (b.owner === f) continue;
     let power = 0;
-    for (const m of mine) if (dist(m, b) <= RANGE) power += 1/SEND[m.lv];
+    for (const m of mine) if (dist(m, b) <= RANGE) power += m.lv/SEND[m.lv];
     if (!power) continue;
-    const s = power*12 - defense(b) + (AI_BONUS[b.t] || 0) + (b.owner === 1 ? cfg.hate : 0) + Math.random()*6;
+    const s = power*8 - defense(b) + (AI_BONUS[b.t] || 0) + (b.owner === 1 ? cfg.hate : 0) + Math.random()*6;
     if (s > fs){ fs = s; focus = b }
   }
   for (const t of mine){
     const canFocus = focus && dist(t, focus) <= RANGE;
-    // prune: drop reinforcements that are no longer needed, and sometimes regroup onto the focus
+    // prune: stop feeding full towers, sometimes regroup onto the focus
     for (const l of G.links.filter(l => l.from === t)){
-      if (l.to.owner === f){ if (threat(l.to) <= 0) removeLink(l) }
+      if (l.to.owner === f){ if (l.to.u >= CAP - 1 || (threat(l.to) <= 0 && l.to.u >= 25 && Math.random() < .3)) removeLink(l) }
       else if (canFocus && l.to !== focus && Math.random() < .15) removeLink(l);
     }
     const cur = G.links.filter(l => l.from === t);
@@ -634,9 +785,13 @@ function aiThink(f){
       if (tb > b.u*.6 && tb - b.u + 10 > hs){ hs = tb - b.u + 10; help = b }
     }
     if (help){ addLink(t, help, f); continue }
-    // 2) join the focus attack
+    // 2) grow: towers only grow from soldiers sent to them, so small towers feed each other
+    const grow = mine.filter(b => b !== t && dist(t, b) <= RANGE && b.u < CAP - 2 && !cur.some(l => l.to === b))
+                     .sort((a, b) => a.u - b.u)[0];
+    if (grow && (t.u < 15 || Math.random() < .35)){ addLink(t, grow, f); continue }
+    // 3) join the focus attack
     if (canFocus && !cur.some(l => l.to === focus)){ addLink(t, focus, f); continue }
-    // 3) otherwise the best local target
+    // 4) otherwise the best local target
     let best = null, bs = -1e9;
     for (const b of G.towers){
       if (b === t || b.owner === f) continue;
@@ -646,6 +801,7 @@ function aiThink(f){
       if (s > bs){ bs = s; best = b }
     }
     if (best) addLink(t, best, f);
+    else if (grow) addLink(t, grow, f);
   }
 }
 
@@ -662,6 +818,7 @@ function ring(n, rot, inner){
 const EMBLEM = {
   c: ring(6, -Math.PI/2), g: ring(20, 0), f: ring(8, Math.PI/8),
   l: ring(3, -Math.PI/2), r: ring(4, 0), n: ring(5, -Math.PI/2, .45),
+  s: [[0,-1],[.5,.15],[.35,.9],[-.35,.9],[-.5,.15]],
 };
 const rgbArr = o => RGB[o].split(',').map(Number);
 const shade = (a, k) => `rgb(${a[0]*k|0},${a[1]*k|0},${a[2]*k|0})`;
@@ -786,9 +943,32 @@ function drawTower(c, t, time, opts = {}){
       c.globalAlpha = 1; c.shadowBlur = 0;
       break;
     }
+    case 's': { // launch gantry with a spaceship ready on top
+      c.strokeStyle = WOOD; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(-14, y); c.lineTo(-10, y - 34); c.moveTo(14, y); c.lineTo(10, y - 34);
+      c.moveTo(-12, y - 12); c.lineTo(12, y - 12); c.moveTo(-11, y - 24); c.lineTo(11, y - 24); c.stroke();
+      const hover = Math.sin(time*3)*2;
+      c.save(); c.translate(0, y - 40 + hover); c.rotate(-Math.PI/2);
+      c.fillStyle = 'rgba(255,170,60,.9)'; c.beginPath(); c.moveTo(-9, -3); c.lineTo(-15 - Math.sin(time*30)*3, 0); c.lineTo(-9, 3); c.fill();
+      c.fillStyle = shade(RG, o ? .25 : .5); c.strokeStyle = col; c.lineWidth = 2;
+      c.shadowColor = col; c.shadowBlur = o ? 10 : 0;
+      c.beginPath(); c.moveTo(14, 0); c.lineTo(-9, -8); c.lineTo(-5, 0); c.lineTo(-9, 8); c.closePath(); c.fill(); c.stroke();
+      c.shadowBlur = 0; c.restore();
+      break;
+    }
     default:
       c.beginPath(); c.moveTo(0, y); c.lineTo(0, y - 12); c.stroke();
       c.beginPath(); c.arc(0, y - 14, 3, 0, Math.PI*2); c.fill();
+  }
+  // stunned by an EMP: crackling arcs around the roof
+  if (t.stun > 0 && !opts.icon){
+    c.strokeStyle = 'rgba(170,225,255,.95)'; c.lineWidth = 2.5; c.lineJoin = 'miter';
+    for (let k = 0; k < 3; k++){
+      const a = time*7 + k*2.1, r = 40;
+      c.beginPath(); c.moveTo(Math.cos(a)*r, y/2 + Math.sin(a)*r*.6);
+      for (let j = 1; j <= 4; j++) c.lineTo(Math.cos(a + j*.25)*(r + (j % 2 ? 9 : -6)), y/2 + Math.sin(a + j*.25)*r*.6);
+      c.stroke();
+    }
   }
   // nobori banners for the relay
   if (ty === 'r'){
@@ -809,9 +989,9 @@ function drawTower(c, t, time, opts = {}){
   c.save(); c.translate(t.x, t.y);
   c.fillStyle = 'rgba(5,8,16,.88)'; c.strokeStyle = col; c.lineWidth = 2.5;
   c.beginPath(); c.roundRect ? c.roundRect(-27, 8, 54, 32, 9) : c.rect(-27, 8, 54, 32); c.fill(); c.stroke();
-  c.fillStyle = '#F2FAFF'; c.font = '900 24px Orbitron, monospace';
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText(Math.floor(t.u), 0, 25);
+  if (t.u >= CAP){ c.fillStyle = col; c.font = '900 19px Orbitron, monospace'; c.fillText('MAX', 0, 25) }
+  else { c.fillStyle = '#F2FAFF'; c.font = '900 24px Orbitron, monospace'; c.fillText(Math.floor(t.u), 0, 25) }
   if (o){
     const n = maxLinks(t);
     let used = 0;
@@ -833,6 +1013,38 @@ function drawTower(c, t, time, opts = {}){
   c.restore();
 }
 
+function drawSoldier(c, u, x, y, s = 1){
+  const col = COL[u.owner], ang = Math.atan2(u.vy, u.vx);
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = `rgba(${RGB[u.owner]},.22)`; c.beginPath(); c.arc(0, 0, 12, 0, Math.PI*2); c.fill();
+  c.fillStyle = col; c.strokeStyle = col;
+  switch (u.kind){
+    case 'run':  c.rotate(ang); c.beginPath(); c.moveTo(10, 0); c.lineTo(-6, 5); c.lineTo(-3, 0); c.lineTo(-6, -5); c.closePath(); c.fill(); break;
+    case 'tank': c.rotate(ang); c.fillRect(-7, -7, 14, 14); c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(-3, -3, 6, 6); break;
+    case 'ghost': c.globalAlpha = .6; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 6.5, 0, Math.PI*2); c.stroke(); c.globalAlpha = 1; break;
+    default: c.beginPath(); c.arc(0, 0, 5.5, 0, Math.PI*2); c.fill();
+  }
+  c.restore();
+}
+function drawShip(c, u, x, y, time){
+  const col = COL[u.owner], ang = Math.atan2(u.vy, u.vx);
+  c.save(); c.translate(x, y); c.rotate(ang);
+  const fl = 8 + Math.sin(time*40 + x)*3;
+  c.fillStyle = 'rgba(255,180,80,.9)'; c.beginPath(); c.moveTo(-10, -4); c.lineTo(-12 - fl, 0); c.lineTo(-10, 4); c.fill();
+  c.fillStyle = '#0B1426'; c.strokeStyle = col; c.lineWidth = 2.5; c.shadowColor = col; c.shadowBlur = 10;
+  c.beginPath();
+  switch (u.ship){
+    case 'bomber':  c.moveTo(16, 0); c.lineTo(-4, -17); c.lineTo(-12, -17); c.lineTo(-8, 0); c.lineTo(-12, 17); c.lineTo(-4, 17); break;
+    case 'carrier': c.moveTo(20, 0); c.lineTo(10, -9); c.lineTo(-14, -9); c.lineTo(-14, 9); c.lineTo(10, 9); break;
+    case 'emp':     c.ellipse(0, 0, 14, 9, 0, 0, Math.PI*2); break;
+    default:        c.moveTo(16, 0); c.lineTo(-10, -8); c.lineTo(-6, 0); c.lineTo(-10, 8);
+  }
+  c.closePath(); c.fill(); c.stroke(); c.shadowBlur = 0;
+  if (u.ship === 'emp'){ c.strokeStyle = 'rgba(160,220,255,.8)'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, 18 + Math.sin(time*10)*3, 0, Math.PI*2); c.stroke() }
+  if (u.ship === 'carrier'){ c.fillStyle = col; for (let i = -1; i <= 1; i++) c.fillRect(-8 + i*6, -2, 3, 4) }
+  c.fillStyle = col; c.beginPath(); c.arc(6, 0, 2.5, 0, Math.PI*2); c.fill();
+  c.restore();
+}
 function drawChevrons(a, b, rgb, speedMul){
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), ux = dx/len, uy = dy/len;
   const step = 56, off = (now*60*speedMul) % step, start = radius(a)*.9, end = len - radius(b)*.9;
@@ -925,20 +1137,9 @@ function render(){
     ctx.beginPath(); ctx.ellipse(panelTower.x, panelTower.y, R, R*SQ, 0, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
   }
 
-  // units on the ground (additive glow) — drawn before towers so towers occlude what's behind them
+  // soldiers on the ground — drawn before towers so towers occlude what's behind them
   ctx.globalCompositeOperation = 'lighter';
-  for (const o of [1, 2, 3]){
-    const list = G.units.filter(u => u.owner === o);
-    if (!list.length) continue;
-    ctx.fillStyle = `rgba(${RGB[o]},.22)`;
-    ctx.beginPath();
-    for (const u of list){ ctx.moveTo(u.x + 12, u.y); ctx.arc(u.x, u.y, 12, 0, Math.PI*2) }
-    ctx.fill();
-    ctx.fillStyle = COL[o];
-    ctx.beginPath();
-    for (const u of list){ ctx.moveTo(u.x + 5.5, u.y); ctx.arc(u.x, u.y, 5.5, 0, Math.PI*2) }
-    ctx.fill();
-  }
+  for (const u of G.units) if (!u.ship) drawSoldier(ctx, u, u.x, u.y);
   ctx.globalCompositeOperation = 'source-over';
   // rings on the ground
   for (const f of G.fx){
@@ -951,6 +1152,12 @@ function render(){
   // towers, back to front
   const order = G.towers.slice().sort((a, b) => a.y - b.y);
   for (const t of order) drawTower(ctx, t, time);
+
+  // spaceships fly above everything, with a shadow on the ground
+  for (const u of G.units) if (u.ship){
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(u.x, u.y, 14, 6, 0, 0, Math.PI*2); ctx.fill();
+    drawShip(ctx, u, u.x, u.y - 60, time);
+  }
 
   // beams + particles on top
   ctx.globalCompositeOperation = 'lighter';
@@ -1065,15 +1272,30 @@ function openPanel(t){
 }
 function refreshPanel(full){
   const t = panelTower; if (!t) return;
+  const mine = t.owner === 1, launcher = t.t === 's';
   if (full){
     $('tpName').textContent = TYPES[t.t].name;
     $('tpName').style.color = COL[t.owner];
     $('tpDesc').textContent = TYPES[t.t].desc;
+    // soldier / ship type chooser
+    const box = $('tpKinds'); box.innerHTML = '';
+    box.hidden = !mine;
+    if (mine){
+      const lab = document.createElement('div'); lab.className = 'kl';
+      lab.textContent = launcher ? 'סוג חללית' : 'סוג חייל'; box.appendChild(lab);
+      const defs = launcher ? SHIPS : SOLDIERS, list = launcher ? G.stats[1].ships : G.stats[1].soldiers;
+      for (const k of list){
+        const b = document.createElement('button');
+        b.className = 'kbtn'; b.textContent = defs[k].name;
+        b.setAttribute('aria-pressed', t.kind === k);
+        b.onclick = () => { t.kind = k; tick(); refreshPanel(true) };
+        box.appendChild(b);
+      }
+    }
   }
-  $('tpLv').textContent = 'שלב ' + t.lv + ' · ' + Math.floor(t.u) + '/' + CAP;
-  $('tpOwner').textContent = OWNER_NAME[t.owner];
+  $('tpLv').textContent = (t.u >= CAP ? 'MAX' : 'שלב ' + t.lv + ' · ' + Math.floor(t.u) + '/' + CAP);
+  $('tpOwner').textContent = OWNER_NAME[t.owner] + (t.stun > 0 ? ' · משותק' : '');
   $('tpOwner').style.color = COL[t.owner];
-  const mine = t.owner === 1;
   const cutB = $('tpCut');
   cutB.hidden = !mine;
   if (mine) cutB.disabled = !G.links.some(l => l.from === t);
@@ -1086,11 +1308,18 @@ $('tpCut').onclick = () => {
 };
 
 /* ================== flow ================== */
-const screens = ['sHome', 'sLevels', 'sHow', 'sPause', 'sEnd'];
-function show(id){ screens.forEach(s => $(s).classList.toggle('on', s === id)) }
+const screens = ['sHome', 'sLevels', 'sHow', 'sShop', 'sPause', 'sEnd'];
+function show(id){
+  screens.forEach(s => $(s).classList.toggle('on', s === id));
+  if (id === 'sHome' || id === 'sLevels' || id === 'sShop') updateWallet();
+}
 
-function startMatch(def, idx){
-  G = makeMatch(def, idx);
+// idx >= 0: campaign level; idx < 0: quick battle
+function startMatch(idx, map){
+  const def = idx >= 0 ? LEVELS[idx] : {n:'קרב מהיר', t: map};
+  const t = def.t || genMap(rng(def.seed));
+  const diff = idx >= 0 ? diffOf(idx) : Math.max(10, rating() - 8);
+  makeMatch(Object.assign({}, def, {t}), idx, diff);
   running = true; paused = false;
   closePanel();
   show(null);
@@ -1099,7 +1328,8 @@ function startMatch(def, idx){
   const p = $('power'); p.innerHTML = '';
   [1, 2, 3].forEach(o => { const d = document.createElement('div'); d.style.background = COL[o]; d.style.flexGrow = 0; p.appendChild(d) });
   layout();
-  if (def.h) showHint(def.h); else hideHint();
+  const vs = 'קושי ' + diff + ' · הדירוג שלך ' + rating() + '. ';
+  showHint(vs + (def.h || ''));
 }
 let hintTimer = 0;
 function showHint(txt){
@@ -1111,14 +1341,17 @@ function hideHint(){ $('hint').classList.add('off') }
 $('hint').onclick = hideHint;
 
 function endMatch(win){
-  G.over = {win}; G.overT = 1.1;
+  G.over = {win, coins: 0}; G.overT = 1.1;
   drag = cut = null; closePanel();
   if (win){
     snd(523, 1046, .35, 'triangle', .07); setTimeout(() => snd(659, 1318, .4, 'triangle', .06), 160);
+    let coins;
     if (G.idx >= 0){
-      const prev = SAVE.done[G.idx];
-      if (prev == null || G.time < prev) SAVE.done[G.idx] = Math.round(G.time);
-    } else SAVE.qwins++;
+      const first = SAVE.done[G.idx] == null;
+      coins = rewardFor(G.diff, first);
+      if (first || G.time < SAVE.done[G.idx]) SAVE.done[G.idx] = Math.round(G.time);
+    } else { SAVE.qwins++; coins = rewardFor(G.diff, true) }
+    SAVE.coins += coins; G.over.coins = coins;
     persist();
   } else snd(300, 90, .6, 'sawtooth', .05);
 }
@@ -1126,9 +1359,9 @@ function showEnd(){
   const win = G.over.win;
   $('endT').textContent = win ? 'ניצחון' : 'הובסת';
   $('endT').className = 'endT ' + (win ? 'win' : 'lose');
-  let s = 'זמן: <span class="num">' + fmt(G.time) + '</span>';
-  if (win && G.idx >= 0 && SAVE.done[G.idx] != null) s += '<br>שיא: <span class="num">' + fmt(SAVE.done[G.idx]) + '</span>';
-  if (G.idx < 0) s += '<br>ניצחונות בקרב מהיר: <span class="num">' + SAVE.qwins + '</span>';
+  let s = 'זמן: <span class="num">' + fmt(G.time) + '</span> · קושי ' + G.diff;
+  if (win) s += '<div class="earn">' + COIN_SVG + '<span dir="ltr">+' + G.over.coins + '</span></div>';
+  else s += '<br>שפר את הצבא בחנות ונסה שוב.';
   $('endS').innerHTML = s;
   const hasNext = win && G.idx >= 0 && G.idx < LEVELS.length - 1;
   $('bNext').hidden = !(hasNext || G.idx < 0);
@@ -1144,26 +1377,25 @@ function quit(){
 }
 let lastMenu = 'sHome';
 
-/* ---------- quick battle map generator ---------- */
-function genMap(){
-  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
-  const types = ['c','c','c','c','g','g','f','f','l','r','r'];
+/* ---------- map generator (quick battle + sectors 17-30) ---------- */
+function genMap(R = Math.random){
+  const pick = arr => arr[Math.floor(R()*arr.length)];
+  const types = ['c','c','c','c','g','g','f','f','l','r','r','s','s'];
   const wd = (a, b) => Math.hypot((a[0] - b[0])*7.8, (a[1] - b[1])*13.4);
   for (let tries = 0; tries < 300; tries++){
     const pts = [];
-    if (Math.random() < .75) pts.push([50, 50, 0, pick(['n','n','f','l','c']), 14 + Math.floor(Math.random()*12), 1]);
-    pts.push([25 + Math.floor(Math.random()*50), 90 + Math.floor(Math.random()*4), 1, pick(['c','c','g','r']), 14, 1]);
-    const want = pts.length + 4 + Math.floor(Math.random()*3);
+    if (R() < .75) pts.push([50, 50, 0, pick(['n','n','f','l','c','s']), 14 + Math.floor(R()*12)]);
+    pts.push([25 + Math.floor(R()*50), 90 + Math.floor(R()*4), 1, 'c']);
+    const want = pts.length + 4 + Math.floor(R()*3);
     let guard = 0;
     while (pts.length < want && guard++ < 500){
-      const p = [8 + Math.floor(Math.random()*84), 54 + Math.floor(Math.random()*36)];
+      const p = [8 + Math.floor(R()*84), 54 + Math.floor(R()*36)];
       const m = [100 - p[0], 100 - p[1]];
       if (wd(p, m) < 160) continue;
       if (pts.some(q => wd(p, q) < 160 || wd(m, q) < 160)) continue;
-      pts.push([p[0], p[1], 0, pick(types), 4 + Math.floor(Math.random()*10), 1]);
+      pts.push([p[0], p[1], 0, pick(types), 3 + Math.floor(R()*10)]);
     }
     const all = S(pts);
-    // connectivity at level-1 range
     const seen = new Set([0]), q = [0];
     while (q.length){
       const i = q.pop();
@@ -1175,30 +1407,86 @@ function genMap(){
 }
 
 /* ---------- menus ---------- */
+const COIN_SVG = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"/></svg>';
+function updateWallet(){
+  document.querySelectorAll('[data-coins]').forEach(e => e.textContent = SAVE.coins);
+  document.querySelectorAll('[data-rating]').forEach(e => e.textContent = rating());
+}
+function diffClass(d){ const r = rating(); return r >= d ? 'ok' : r >= d - 16 ? 'near' : 'hard' }
 function renderLevels(){
   const g = $('grid'); g.innerHTML = '';
   LEVELS.forEach((L, i) => {
     const b = document.createElement('button');
     const done = SAVE.done[i] != null;
     const open = i === 0 || SAVE.done[i - 1] != null || done;
+    const d = diffOf(i);
     b.className = 'lvl' + (done ? ' done' : '');
     b.disabled = !open;
-    b.setAttribute('aria-label', 'שלב ' + (i + 1) + ' ' + L.n + (done ? ', הושלם' : open ? '' : ', נעול'));
-    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="nm"></span>' + (done ? '<span class="tm">' + fmt(SAVE.done[i]) + '</span>' : '');
+    b.setAttribute('aria-label', 'שלב ' + (i + 1) + ' ' + L.n + ', קושי ' + d + (done ? ', הושלם' : open ? '' : ', נעול'));
+    b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="nm"></span><span class="df ' + diffClass(d) + '">קושי ' + d + '</span>';
     b.querySelector('.nm').textContent = open ? L.n : 'נעול';
-    b.onclick = () => { tick(); lastMenu = 'sLevels'; startMatch(L, i) };
+    b.onclick = () => { tick(); lastMenu = 'sLevels'; startMatch(i) };
     g.appendChild(b);
   });
 }
+
+/* ---------- shop ---------- */
+function soldierIcon(k, ship){
+  const c = document.createElement('canvas'); c.width = 112; c.height = 112; c.setAttribute('aria-hidden', 'true');
+  const x = c.getContext('2d'); x.translate(56, 56); x.scale(2.2, 2.2);
+  if (ship) drawShip(x, {ship: k, vx: 0, vy: -1, owner: 1}, 0, 0, 0);
+  else drawSoldier(x, {kind: k, vx: 0, vy: -1, owner: 1}, 0, 0, 1.6);
+  return c;
+}
+function shopCard(icon, title, desc, meta, btnText, enabled, onBuy, pressed){
+  const d = document.createElement('div'); d.className = 'scard';
+  const ic = document.createElement('div'); ic.className = 'sic';
+  if (icon) ic.appendChild(icon);
+  const tx = document.createElement('div'); tx.className = 'stx';
+  tx.innerHTML = '<b></b><p></p>' + (meta ? '<div class="meta"></div>' : '');
+  tx.querySelector('b').textContent = title; tx.querySelector('p').textContent = desc;
+  if (meta) tx.querySelector('.meta').innerHTML = meta;
+  const b = document.createElement('button'); b.className = 'sbuy'; b.innerHTML = btnText;
+  b.disabled = !enabled; if (pressed != null) b.setAttribute('aria-pressed', pressed);
+  b.onclick = onBuy;
+  d.append(ic, tx, b);
+  return d;
+}
+function buy(cost){ if (SAVE.coins < cost) return false; SAVE.coins -= cost; persist(); snd(700, 1400, .15, 'triangle', .05); tick(15); return true }
+function renderShop(){
+  updateWallet();
+  const up = $('shopUp'), so = $('shopSoldiers'), sh = $('shopShips');
+  up.innerHTML = so.innerHTML = sh.innerHTML = '';
+  for (const u of UPGRADES){
+    const lv = SAVE.up[u.k], max = lv >= UP_MAX, cost = upCost(lv);
+    const bar = '<span class="bar"><i style="width:' + (lv/UP_MAX*100) + '%"></i></span><span class="lvt num">' + lv + '/' + UP_MAX + '</span>';
+    up.appendChild(shopCard(null, u.name, u.desc + ' · דירוג עולה ב-' + RATING_PER_UP, bar,
+      max ? 'MAX' : COIN_SVG + cost, !max && SAVE.coins >= cost,
+      () => { if (buy(cost)){ SAVE.up[u.k]++; persist(); renderShop() } }));
+  }
+  const kinds = (defs, box, ship) => {
+    for (const k of Object.keys(defs)){
+      const s = defs[k], owned = !s.cost || SAVE.unl[k], eq = (ship ? SAVE.eq.ship : SAVE.eq.soldier) === k;
+      let txt, en, fn, pr = null;
+      if (!owned){ txt = COIN_SVG + s.cost; en = SAVE.coins >= s.cost; fn = () => { if (buy(s.cost)){ SAVE.unl[k] = 1; persist(); renderShop() } } }
+      else { txt = eq ? 'נבחר' : 'בחר'; en = true; pr = eq; fn = () => { if (ship) SAVE.eq.ship = k; else SAVE.eq.soldier = k; persist(); tick(); renderShop() } }
+      box.appendChild(shopCard(soldierIcon(k, ship), s.name, s.desc + (owned ? '' : ' · דירוג עולה ב-' + RATING_PER_UNLOCK), null, txt, en, fn, pr));
+    }
+  };
+  kinds(SOLDIERS, so, false);
+  kinds(SHIPS, sh, true);
+}
+
 function renderHow(){
   const list = $('howList'); list.innerHTML = '';
   const gest = [
-    ['<svg viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-7M19 5v7"/></svg>', 'גרירה = קו', 'גרור ממגדל שלך למגדל אחר. החיילים זורמים בקו כל עוד הוא קיים — בלי להוריד מהמגדל שלך. כל חייל שמגיע מוסיף למגדל שלך או מוריד ממגדל של אויב.'],
-    ['<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'שלבים 1–3', 'מגדל עולה שלב לבד לפי כמות החיילים: עד 10 — שלב 1, קו אחד. עד 20 — שלב 2, שני קווים. עד 30 — שלב 3, שלושה קווים. חייל ממגדל בשלב 3 מוריד 3 מהאויב! כשהמגדל יורד שלב, הקווים העודפים מחכים מקווקווים.'],
-    ['<svg viewBox="0 0 24 24"><path d="M10 2h4M10 22h4M12 2v2M12 20v2"/><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M6 10h12M6 14h12"/></svg>', 'פנסים = כיוונים פנויים', 'מתחת לכל מגדל יש פנסים קטנים, אחד לכל קו שהוא יכול להחזיק. פנס דולק = אפשר לשלוח לכיוון נוסף. פנס כבוי = הקו בשימוש.'],
-    ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>', 'לאן האויב תוקף', 'החצים הזזים על כל קו מראים את כיוון התנועה, וטבעת מסתובבת בצבע התוקף מסמנת את המגדל שמותקף. הקש על מגדל כדי לראות את הפרטים שלו.'],
-    ['<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>', 'החלקה = חיתוך', 'החלק אצבע על קו שלך כדי לחתוך אותו. חיילים שכבר יצאו ממשיכים בדרך.'],
-    ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>', 'טווח', 'לכל קו יש טווח מקסימלי. בזמן גרירה רואים אותו כעיגול מקווקו סביב המגדל.'],
+    ['<svg viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-7M19 5v7"/></svg>', 'גרירה = קו', 'גרור ממגדל שלך למגדל אחר. שליחה לא מורידה מהמגדל שלך. חייל שמגיע למגדל שלך מוסיף לו, ולמגדל אויב — מוריד.'],
+    ['<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M17 7l-3-3M7 17l3 3"/></svg>', 'מגדלים לא גדלים לבד', 'מגדל גדל רק כשחיילים שלך נשלחים אליו (חוץ מכור). שלח קווים בין המגדלים שלך — אפשר גם הלוך-חזור — כדי לגדל אותם.'],
+    ['<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'שלבים 1–3', 'עד 10 — שלב 1: קו אחד, חייל כל שנייה. עד 20 — שלב 2: שני קווים, חייל כל 0.8 שניות. מעל 20 — שלב 3: שלושה קווים, חייל כל 0.6 שניות, וכל חייל מכה פי 3. ב-50 המגדל מלא: MAX.'],
+    ['<svg viewBox="0 0 24 24"><path d="M10 2h4M10 22h4M12 2v2M12 20v2"/><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M6 10h12M6 14h12"/></svg>', 'פנסים = כיוונים פנויים', 'מתחת לכל מגדל יש פנס לכל קו שהוא יכול להחזיק. דולק = אפשר לשלוח לכיוון נוסף. כבוי = הקו בשימוש.'],
+    ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"/></svg>', 'מטבעות, חנות ודירוג', 'כל ניצחון נותן מטבעות. בחנות משפרים את הצבא ופותחים חיילים וחלליות, וכל שיפור מעלה את הדירוג. דירוג שווה לקושי השלב = קרב שקול.'],
+    ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>', 'לאן האויב תוקף', 'החצים על כל קו מראים כיוון, וטבעת בצבע התוקף מסמנת מגדל מותקף. הקש על מגדל כדי לראות פרטים ולבחור סוג חייל.'],
+    ['<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>', 'החלקה = חיתוך', 'החלק אצבע על קו שלך כדי לחתוך אותו.'],
   ];
   const h1 = document.createElement('h3'); h1.textContent = 'שליטה'; list.appendChild(h1);
   for (const [svg, b, p] of gest){
@@ -1225,23 +1513,25 @@ function soundLabel(){
 }
 
 $('bCampaign').onclick = () => { tick(); renderLevels(); show('sLevels') };
-$('bQuick').onclick = () => { tick(); lastMenu = 'sHome'; startMatch({n:'קרב מהיר', ai:[1.9,1.2,.18], t: genMap()}, -1) };
+$('bQuick').onclick = () => { tick(); lastMenu = 'sHome'; startMatch(-1, genMap()) };
+$('bShop').onclick = () => { tick(); renderShop(); show('sShop') };
 $('bHow').onclick = () => { tick(); renderHow(); show('sHow') };
 $('bSound').onclick = () => { SAVE.sound = !SAVE.sound; persist(); soundLabel(); snd(600, 900, .08) };
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tick(); show(b.dataset.go) });
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tick(); if (b.dataset.go === 'sLevels') renderLevels(); show(b.dataset.go) });
 $('bPause').onclick = () => { if (!running || (G && G.over)) return; paused = true; closePanel(); show('sPause') };
 $('bResume').onclick = () => { paused = false; show(null) };
 $('bRestart').onclick = () => restart();
 $('bQuit').onclick = () => quit();
 $('bAgain').onclick = () => restart();
 $('bEndQuit').onclick = () => quit();
+$('bEndShop').onclick = () => { quit(); renderShop(); show('sShop') };
 $('bNext').onclick = () => {
-  if (G.idx < 0) startMatch({n:'קרב מהיר', ai:[1.9,1.2,.18], t: genMap()}, -1);
-  else startMatch(LEVELS[G.idx + 1], G.idx + 1);
+  if (G.idx < 0) startMatch(-1, genMap());
+  else startMatch(G.idx + 1);
 };
 function restart(){
   if (!G) return;
-  if (G.idx < 0) startMatch(G.def, -1); else startMatch(LEVELS[G.idx], G.idx);
+  if (G.idx < 0) startMatch(-1, G.def.t); else startMatch(G.idx);
 }
 $('bSpeed').onclick = () => {
   speed = speed === 1 ? 2 : 1;
@@ -1276,7 +1566,7 @@ soundLabel();
 layout();
 requestAnimationFrame(frame);
 
-const SW_VERSION = 3;
+const SW_VERSION = 4;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + SW_VERSION).catch(() => {});
 </script>
 </body>
