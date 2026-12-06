@@ -366,7 +366,7 @@ const diffOf = i => 10 + 8*i;      // campaign difficulty rises every level
 
 const RANGE = 650;                 // max line length (all levels)
 const CAP = 50;                    // full tower: shows MAX
-const SEND = [0, 1, .8, .6];       // seconds between soldiers per line, by tower level
+const SEND = [0, 1.3, 1, .8];      // seconds between soldiers per line, by tower level
 const LAUNCH = [0, 6, 5, 4];       // seconds between spaceships per line, by launcher level
 const LASER_INT = [0, .8, .6, .45];
 const LASER_R = [0, 190, 230, 270];
@@ -390,7 +390,7 @@ function S(list){
 const LEVELS = [
   {n:'מגע ראשון', h:'מגדלים לא גדלים לבד. גרור מהמגדל הכחול למגדל ניטרלי כדי לכבוש אותו — ואז שלח חיילים בין המגדלים שלך כדי לגדל אותם.',
    t:S([[50,92,1,'c'],[25,70,0,'c',4],[75,70,0,'c',4],[50,50,0,'c',8]])},
-  {n:'שלבים', h:'עד 10 חיילים — שלב 1: קו אחד, חייל כל שנייה. עד 20 — שלב 2: שני קווים. מעל 20 — שלב 3: שלושה קווים, וכל חייל מכה פי 3. הפנסים מראים כמה כיוונים פנויים.',
+  {n:'שלבים', h:'עד 10 חיילים — שלב 1: קו אחד, חייל כל 1.3 שניות. עד 20 — שלב 2: שני קווים. מעל 20 — שלב 3: שלושה קווים, וכל חייל מכה פי 3. הפנסים מראים כמה כיוונים פנויים.',
    t:S([[50,90,1,'c'],[18,74,0,'c',3],[82,74,0,'c',3],[50,68,0,'c',6],[50,50,0,'c',12]])},
   {n:'כור', h:'כור (העיגול) הוא המגדל היחיד שגדל לבד. טיפ: החלק אצבע על קו שלך כדי לחתוך אותו.',
    t:S([[30,90,1,'c'],[72,86,0,'g',6],[18,68,0,'c',4],[56,66,0,'g',10],[50,50,0,'c',10]])},
@@ -443,7 +443,7 @@ const unlockCount = () => Object.keys(SAVE.unl).filter(k => SAVE.unl[k]).length;
 const rating = () => RATING_BASE + UPGRADES.reduce((s, u) => s + SAVE.up[u.k]*RATING_PER_UP, 0) + unlockCount()*RATING_PER_UNLOCK;
 const playerStats = () => statsFrom(SAVE.up, SAVE.unl);
 // coins for a win: first clear pays full, replays 30%
-const rewardFor = (diff, first) => Math.round((40 + diff*4) * (first ? 1 : .3));
+const rewardFor = (diff, first) => Math.round((80 + diff*6) * (first ? 1 : .4));
 
 /* ================== audio / haptics ================== */
 let AC = null;
@@ -564,7 +564,14 @@ const radius = t => t.t === 'n' ? 54 : 46;
 const maxLinks = t => t.lv + (t.t === 'r' ? 1 : 0);
 
 // every faction's starting tower holds 5 (levels marked adv keep the enemy's head start)
-const startU = (owner, u, def) => owner === 1 || (owner > 0 && !def.adv) || u == null ? 5 : Math.min(u, CAP);
+// early levels: enemy starting towers hold only 3
+const startU = (owner, u, def, diff) => owner === 1 || u == null ? 5 : owner > 0 && !def.adv ? (diff < 40 ? 3 : 5) : Math.min(u, CAP);
+// the enemy army: rating = difficulty, but weaker hands at low difficulty (full strength from 160)
+function enemyArmy(diff){
+  const s = enemyStats(diff), h = Math.min(1, .6 + diff/400);
+  s.dmg *= h; s.rate *= h; s.sdmg *= h;
+  return s;
+}
 // which soldier / spaceship type a tower sends
 function pickKind(o, launcher){
   const st = G.stats[o], list = launcher ? st.ships : st.soldiers;
@@ -575,18 +582,19 @@ function makeMatch(def, idx, diff){
   let id = 0;
   G = {
     idx, def, diff, towers: [], links: [], units: [], fx: [], beams: [], parts: [],
-    stats: {1: playerStats(), 2: enemyStats(diff), 3: enemyStats(diff)},
+    stats: {1: playerStats(), 2: enemyArmy(diff), 3: enemyArmy(diff)},
     nex: {1:0, 2:0, 3:0},
     time: 0, over: null, overT: 0,
-    ai: {int: Math.max(.9, 2.6 - diff/110), hate: 6},
-    aiT: {2: 1.2, 3: 1.6},
+    ai: {int: Math.max(1.1, 4 - diff/60), hate: 6},   // the enemy thinks slower on easy levels
+    aiT: {2: 0, 3: 0},
   };
   G.towers = def.t.map(([x, y, owner, t, u]) => {
-    const u0 = startU(owner, u, def);
+    const u0 = startU(owner, u, def, diff);
     const tw = {id: id++, x: 60 + x*7.8, y: 80 + y*13.4, owner, t, u: u0, lv: lvOf(u0), laserT: Math.random(), flash: 0, stun: 0};
     tw.kind = owner ? pickKind(owner, t === 's') : null;
     return tw;
   });
+  G.aiT = {2: G.ai.int*1.5 + 2, 3: G.ai.int*1.5 + 2.5};   // a head start before the enemy reacts
   return G;
 }
 
@@ -711,7 +719,7 @@ function update(dt){
     if (best){
       if (--best.hp <= 0) best.dead = true;
       G.beams.push({x1: t.x, y1: t.y - towerH(t), x2: best.x, y2: best.y - (best.ship ? 60 : 0), life: .18, col: COL[t.owner]});
-      t.laserT = LASER_INT[t.lv];
+      t.laserT = LASER_INT[t.lv] * (t.owner ? 1 : 2);   // neutral lasers fire at half rate
     } else t.laserT = .1;
   }
 
@@ -1482,7 +1490,7 @@ function renderHow(){
   const gest = [
     ['<svg viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-7M19 5v7"/></svg>', 'גרירה = קו', 'גרור ממגדל שלך למגדל אחר. שליחה לא מורידה מהמגדל שלך. חייל שמגיע למגדל שלך מוסיף לו, ולמגדל אויב — מוריד.'],
     ['<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M17 7l-3-3M7 17l3 3"/></svg>', 'מגדלים לא גדלים לבד', 'מגדל גדל רק כשחיילים שלך נשלחים אליו (חוץ מכור). שלח קווים בין המגדלים שלך — אפשר גם הלוך-חזור — כדי לגדל אותם.'],
-    ['<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'שלבים 1–3', 'עד 10 — שלב 1: קו אחד, חייל כל שנייה. עד 20 — שלב 2: שני קווים, חייל כל 0.8 שניות. מעל 20 — שלב 3: שלושה קווים, חייל כל 0.6 שניות, וכל חייל מכה פי 3. ב-50 המגדל מלא: MAX.'],
+    ['<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'שלבים 1–3', 'עד 10 — שלב 1: קו אחד, חייל כל 1.3 שניות. עד 20 — שלב 2: שני קווים, חייל כל שנייה. מעל 20 — שלב 3: שלושה קווים, חייל כל 0.8 שניות, וכל חייל מכה פי 3. ב-50 המגדל מלא: MAX.'],
     ['<svg viewBox="0 0 24 24"><path d="M10 2h4M10 22h4M12 2v2M12 20v2"/><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M6 10h12M6 14h12"/></svg>', 'פנסים = כיוונים פנויים', 'מתחת לכל מגדל יש פנס לכל קו שהוא יכול להחזיק. דולק = אפשר לשלוח לכיוון נוסף. כבוי = הקו בשימוש.'],
     ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"/></svg>', 'מטבעות, חנות ודירוג', 'כל ניצחון נותן מטבעות. בחנות משפרים את הצבא ופותחים חיילים וחלליות, וכל שיפור מעלה את הדירוג. דירוג שווה לקושי השלב = קרב שקול.'],
     ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>', 'לאן האויב תוקף', 'החצים על כל קו מראים כיוון, וטבעת בצבע התוקף מסמנת מגדל מותקף. הקש על מגדל כדי לראות פרטים ולבחור סוג חייל.'],
@@ -1566,7 +1574,7 @@ soundLabel();
 layout();
 requestAnimationFrame(frame);
 
-const SW_VERSION = 4;
+const SW_VERSION = 5;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + SW_VERSION).catch(() => {});
 </script>
 </body>
