@@ -601,6 +601,9 @@ function makeMatch(def, idx, diff){
 /* ---------- links ---------- */
 function addLink(a, b, owner){
   if (G.links.some(l => l.from === a && l.to === b)) return false;
+  // one direction only between two of your towers: a new line replaces the one coming back
+  const rev = G.links.find(l => l.from === b && l.to === a && l.owner === owner);
+  if (rev) removeLink(rev);
   const mine = G.links.filter(l => l.from === a);
   if (mine.length >= maxLinks(a)) removeLink(mine[0]);
   G.links.push({from: a, to: b, owner, acc: sendInterval(a) * .7, born: G.time});
@@ -794,7 +797,7 @@ function aiThink(f){
     }
     if (help){ addLink(t, help, f); continue }
     // 2) grow: towers only grow from soldiers sent to them, so small towers feed each other
-    const grow = mine.filter(b => b !== t && dist(t, b) <= RANGE && b.u < CAP - 2 && !cur.some(l => l.to === b))
+    const grow = mine.filter(b => b !== t && dist(t, b) <= RANGE && b.u < CAP - 2 && !cur.some(l => l.to === b) && !G.links.some(l => l.from === b && l.to === t))
                      .sort((a, b) => a.u - b.u)[0];
     if (grow && (t.u < 15 || Math.random() < .35)){ addLink(t, grow, f); continue }
     // 3) join the focus attack
@@ -1489,7 +1492,7 @@ function renderHow(){
   const list = $('howList'); list.innerHTML = '';
   const gest = [
     ['<svg viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-7M19 5v7"/></svg>', 'גרירה = קו', 'גרור ממגדל שלך למגדל אחר. שליחה לא מורידה מהמגדל שלך. חייל שמגיע למגדל שלך מוסיף לו, ולמגדל אויב — מוריד.'],
-    ['<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M17 7l-3-3M7 17l3 3"/></svg>', 'מגדלים לא גדלים לבד', 'מגדל גדל רק כשחיילים שלך נשלחים אליו (חוץ מכור). שלח קווים בין המגדלים שלך — אפשר גם הלוך-חזור — כדי לגדל אותם.'],
+    ['<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/><path d="M17 7l-3-3M7 17l3 3"/></svg>', 'מגדלים לא גדלים לבד', 'מגדל גדל רק כשחיילים שלך נשלחים אליו (חוץ מכור). שלח קווים בין המגדלים שלך כדי לגדל אותם — בכיוון אחד בלבד: קו חדש מבטל את הקו שחוזר.'],
     ['<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>', 'שלבים 1–3', 'עד 10 — שלב 1: קו אחד, חייל כל 1.3 שניות. עד 20 — שלב 2: שני קווים, חייל כל שנייה. מעל 20 — שלב 3: שלושה קווים, חייל כל 0.8 שניות, וכל חייל מכה פי 3. ב-50 המגדל מלא: MAX.'],
     ['<svg viewBox="0 0 24 24"><path d="M10 2h4M10 22h4M12 2v2M12 20v2"/><ellipse cx="12" cy="12" rx="6" ry="8"/><path d="M6 10h12M6 14h12"/></svg>', 'פנסים = כיוונים פנויים', 'מתחת לכל מגדל יש פנס לכל קו שהוא יכול להחזיק. דולק = אפשר לשלוח לכיוון נוסף. כבוי = הקו בשימוש.'],
     ['<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"/></svg>', 'מטבעות, חנות ודירוג', 'כל ניצחון נותן מטבעות. בחנות משפרים את הצבא ופותחים חיילים וחלליות, וכל שיפור מעלה את הדירוג. דירוג שווה לקושי השלב = קרב שקול.'],
@@ -1574,7 +1577,7 @@ soundLabel();
 layout();
 requestAnimationFrame(frame);
 
-const SW_VERSION = 5;
+const SW_VERSION = 6;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=' + SW_VERSION).catch(() => {});
 </script>
 </body>
